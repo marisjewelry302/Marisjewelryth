@@ -5,7 +5,8 @@
 //
 // Nothing is deleted. --apply moves each orphan to _orphaned/<run>/<old path>
 // in the same bucket, where it can be checked and then emptied from the
-// Supabase dashboard, or moved back if something turns out to need it.
+// Cloudflare (R2) or Supabase dashboard, or moved back if something turns out
+// to need it. It sweeps R2 when R2_* is set, Supabase Storage otherwise.
 //
 // A file counts as referenced when its public URL appears in
 // product_images.image_url or in any of the product media columns. Rows are
@@ -13,7 +14,7 @@
 // referenced rather than swept.
 
 import { readFile } from "node:fs/promises";
-import { createSupabaseAdminClient } from "../app/lib/maris-database.js";
+import { createMediaStorage, createSupabaseAdminClient, parseMediaUrl } from "../app/lib/maris-database.js";
 
 const BUCKETS = ["product-images", "product-videos"];
 const QUARANTINE_PREFIX = "_orphaned";
@@ -62,18 +63,19 @@ async function loadLocalEnv(fileName) {
   }
 }
 
-// "…/storage/v1/object/public/product-images/abc/1.jpg?v=2" -> ["product-images", "abc/1.jpg"]
+// A media URL (R2 or Supabase) -> ["product-images", "abc/1.jpg"]
 function toStorageObject(url) {
-  const match = /\/storage\/v1\/object\/(?:public|sign)\/([^/]+)\/([^?#]+)/.exec(String(url || ""));
-
-  if (!match) {
-    return null;
-  }
-
-  return [match[1], decodeURIComponent(match[2])];
+  const object = parseMediaUrl(url, process.env);
+  return object ? [object.bucket, object.path] : null;
 }
 
-async function listBucket(supabase, bucket, prefix = "") {
+async function listBucket(supabase, storage, bucket, prefix = "") {
+  if (storage.backend === "r2") {
+    return (await storage.listFolder(bucket))
+      .filter((file) => !file.path.startsWith(`${QUARANTINE_PREFIX}/`))
+      .map(({ path, size }) => ({ path, size }));
+  }
+
   const files = [];
 
   for (let offset = 0; ; offset += PAGE_SIZE) {
@@ -98,7 +100,7 @@ async function listBucket(supabase, bucket, prefix = "") {
       // Folders come back without an id.
       if (!entry.id) {
         if (path !== QUARANTINE_PREFIX) {
-          files.push(...await listBucket(supabase, bucket, path));
+          files.push(...await listBucket(supabase, storage, bucket, path));
         }
         continue;
       }
@@ -162,10 +164,14 @@ async function main() {
 
   const apply = process.argv.includes("--apply");
   const supabase = createSupabaseAdminClient(process.env);
+  const storage = createMediaStorage({ env: process.env, supabase });
   const listed = [];
 
+  console.log(`Sweeping ${storage.backend === "r2" ? "Cloudflare R2" : "Supabase Storage"}.
+`);
+
   for (const bucket of BUCKETS) {
-    for (const file of await listBucket(supabase, bucket)) {
+    for (const file of await listBucket(supabase, storage, bucket)) {
       listed.push({ bucket, ...file });
     }
   }
@@ -197,7 +203,7 @@ async function main() {
 
   for (const file of orphans) {
     const target = `${QUARANTINE_PREFIX}/${run}/${file.path}`;
-    const { error } = await supabase.storage.from(file.bucket).move(file.path, target);
+    const { error } = await storage.move(file.bucket, file.path, target);
 
     if (error) {
       console.error(`  could not move ${file.bucket}/${file.path}: ${error.message}`);

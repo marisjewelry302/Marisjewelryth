@@ -56,7 +56,7 @@ The current table list in `MARIS_DATABASE_TABLES` includes `admin_users`, `custo
 
 Public catalogue reads active products through `/api/catalogue/products`, which calls `readPublicCatalogueProducts()`. Product details resolve by slug or SKU through `readPublicProductBySlug()`.
 
-Admin image uploads use Supabase Storage bucket `product-images` and write rows to `product_images`. Reorder makes the first ordered image primary.
+Admin image uploads go to the media store (`app/lib/maris-database/media-storage.js`): Cloudflare R2 when `R2_*` + `NEXT_PUBLIC_MEDIA_BASE_URL` are set, else Supabase Storage. Logical buckets `product-images` / `product-videos` are the first path folder in R2. Rows go to `product_images`. Reorder makes the first ordered image primary. Setup and migration: `docs/cloudflare-r2-media.md`.
 
 Order payment status is intentionally constrained: admin order updates must not mark orders as paid; payment status should be updated by the payment gateway webhook path.
 

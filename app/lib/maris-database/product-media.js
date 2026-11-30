@@ -2,12 +2,15 @@
 //
 // Files never pass through a Next.js route: Vercel caps a request body at about
 // 4.5 MB and a turntable runs to 20. Instead admin asks for a signed upload URL,
-// the browser uploads straight to Storage, and admin then commits the path.
+// the browser uploads straight to the media store (Cloudflare R2, or Supabase
+// Storage when R2 is not set up - see ./media-storage.js), and admin then
+// commits the path.
 // The commit checks the object really is where it should be and within limits
 // before the product points at it, and only once the product row is saved does
 // the file it replaced get removed.
 
 import { createSupabaseAdminClient, getSupabaseAdminConfig } from "./connection.js";
+import { createMediaStorage, parseMediaUrl } from "./media-storage.js";
 import { normalizeVideoPosition } from "../product-media.js";
 
 export const PRODUCT_IMAGE_BUCKET = "product-images";
@@ -55,28 +58,14 @@ export function getProductMediaFolder(sku, productId) {
   return `products/${slug || String(productId || "").trim()}`;
 }
 
-// A public Storage URL -> { bucket, path }, or null for anything else. The
-// ?v= cache-buster is not part of the object's path.
-export function parseStorageObjectUrl(url) {
-  const match = /\/storage\/v1\/object\/public\/([^/]+)\/([^?#]+)/.exec(String(url || ""));
-
-  if (!match) {
-    return null;
-  }
-
-  try {
-    return { bucket: match[1], path: decodeURIComponent(match[2]) };
-  } catch {
-    return null;
-  }
+// A public media URL (R2 or Supabase) -> { bucket, path }, or null for anything
+// else. The ?v= cache-buster is not part of the object's path.
+export function parseStorageObjectUrl(url, env = process.env) {
+  return parseMediaUrl(url, env);
 }
 
 function storageKey(object) {
   return object ? `${object.bucket}/${object.path}` : "";
-}
-
-function publicUrl(supabase, bucket, path) {
-  return supabase.storage.from(bucket).getPublicUrl(path).data?.publicUrl || "";
 }
 
 function toMediaResponse(row) {
@@ -157,11 +146,14 @@ export async function createAdminProductMediaUploadUrl(
   }
 
   const supabase = client || createSupabaseAdminClient(env);
+  const storage = createMediaStorage({ env, supabase });
   const product = await readProductMediaRow(supabase, productId);
   const path = `${getProductMediaFolder(product.sku, product.id)}/${mediaKind.name}.${extension}`;
-  const { data, error } = await supabase.storage.from(mediaKind.bucket).createSignedUploadUrl(path, { upsert: true });
+  let upload;
 
-  if (error || !data?.signedUrl) {
+  try {
+    upload = await storage.createUploadUrl(mediaKind.bucket, path, type);
+  } catch (error) {
     throw new AdminProductMediaError(error?.message || "Upload URL could not be created.", 500);
   }
 
@@ -169,27 +161,23 @@ export async function createAdminProductMediaUploadUrl(
     kind: mediaKind.name,
     bucket: mediaKind.bucket,
     path,
-    signedUrl: data.signedUrl,
+    signedUrl: upload.signedUrl,
+    uploadMethod: upload.uploadMethod,
     contentType: type,
     maxBytes: mediaKind.maxBytes
   };
 }
 
-async function readUploadedObject(supabase, bucket, path) {
-  const slash = path.lastIndexOf("/");
-  const folder = path.slice(0, slash);
-  const fileName = path.slice(slash + 1);
-  const { data, error } = await supabase.storage.from(bucket).list(folder, { limit: 100, search: fileName });
-
-  if (error) {
-    throw new AdminProductMediaError(error.message || "Uploaded file could not be checked.", 500);
+async function readUploadedObject(storage, bucket, path) {
+  try {
+    return await storage.stat(bucket, path);
+  } catch (error) {
+    throw new AdminProductMediaError(error?.message || "Uploaded file could not be checked.", 500);
   }
-
-  return (Array.isArray(data) ? data : []).find((entry) => entry.name === fileName && entry.id) || null;
 }
 
 // Turns one requested change into the URL the column will hold.
-async function resolveMediaValue(supabase, product, kindName, change) {
+async function resolveMediaValue(supabase, storage, product, kindName, change) {
   const kind = PRODUCT_MEDIA_KINDS[kindName];
 
   if (change === null) {
@@ -223,25 +211,25 @@ async function resolveMediaValue(supabase, product, kindName, change) {
     throw new AdminProductMediaError(`Unexpected ${kindName} path. Ask for a new upload URL and try again.`, 400);
   }
 
-  const object = await readUploadedObject(supabase, kind.bucket, path);
+  const object = await readUploadedObject(storage, kind.bucket, path);
 
   if (!object) {
     throw new AdminProductMediaError(`The ${kindName} upload has not arrived in storage.`, 409);
   }
 
-  const size = Number(object.metadata?.size) || 0;
-  const mimetype = String(object.metadata?.mimetype || "").toLowerCase();
+  const size = object.size;
+  const mimetype = object.contentType.split(";")[0].trim();
 
   if (size > kind.maxBytes || (mimetype && !kind.types[mimetype])) {
     // Never leave an out-of-spec file sitting at a public URL.
-    await supabase.storage.from(kind.bucket).remove([path]);
+    await storage.remove(kind.bucket, [path]);
     throw new AdminProductMediaError(
       `The ${kindName} upload must be ${describeTypes(kind)} and ${kind.maxBytes / MEGABYTE} MB or smaller.`,
       413
     );
   }
 
-  return `${publicUrl(supabase, kind.bucket, path)}?v=${Date.now()}`;
+  return `${storage.publicUrl(kind.bucket, path)}?v=${Date.now()}`;
 }
 
 async function readReferencedStorageKeys(supabase, candidateKeys) {
@@ -277,7 +265,7 @@ async function readReferencedStorageKeys(supabase, candidateKeys) {
 
 // Removes storage objects nothing in the database points at any more. Called
 // only after the row that stopped pointing at them has been saved or deleted.
-export async function removeUnreferencedMediaFiles(supabase, objects) {
+export async function removeUnreferencedMediaFiles(supabase, objects, storage = createMediaStorage({ supabase })) {
   const byKey = new Map();
 
   for (const object of objects) {
@@ -295,7 +283,7 @@ export async function removeUnreferencedMediaFiles(supabase, objects) {
 
     if (!paths.length) continue;
 
-    const { error } = await supabase.storage.from(bucket).remove(paths);
+    const { error } = await storage.remove(bucket, paths);
 
     if (error) {
       failed.push(...paths.map((path) => `${bucket}/${path}`));
@@ -318,12 +306,13 @@ export async function updateAdminProductMedia(
   requireConfigured(env);
 
   const supabase = client || createSupabaseAdminClient(env);
+  const storage = createMediaStorage({ env, supabase });
   const product = await readProductMediaRow(supabase, productId);
   const payload = {};
 
   for (const kindName of Object.keys(PRODUCT_MEDIA_KINDS)) {
     if (changes[kindName] !== undefined) {
-      payload[PRODUCT_MEDIA_KINDS[kindName].column] = await resolveMediaValue(supabase, product, kindName, changes[kindName]);
+      payload[PRODUCT_MEDIA_KINDS[kindName].column] = await resolveMediaValue(supabase, storage, product, kindName, changes[kindName]);
     }
   }
 
@@ -352,35 +341,14 @@ export async function updateAdminProductMedia(
 
   // The row is saved; now the files it no longer uses can go. A file written
   // over in place (same name, new ?v=) is the one now in use, so it stays.
-  const stillInUse = new Set(MEDIA_COLUMNS.map((column) => storageKey(parseStorageObjectUrl(data[column]))));
+  const stillInUse = new Set(MEDIA_COLUMNS.map((column) => storageKey(parseStorageObjectUrl(data[column], env))));
   const replaced = MEDIA_COLUMNS
     .filter((column) => column in payload)
-    .map((column) => parseStorageObjectUrl(product[column]))
+    .map((column) => parseStorageObjectUrl(product[column], env))
     .filter((object) => object && OWNED_MEDIA_FILE.test(object.path) && !stillInUse.has(storageKey(object)));
-  const cleanup = await removeUnreferencedMediaFiles(supabase, replaced);
+  const cleanup = await removeUnreferencedMediaFiles(supabase, replaced, storage);
 
   return { ...toMediaResponse(data), cleanup };
-}
-
-async function listFolderFiles(supabase, bucket, folder) {
-  const files = [];
-  const { data, error } = await supabase.storage.from(bucket).list(folder, { limit: 1000 });
-
-  if (error || !Array.isArray(data)) {
-    return files;
-  }
-
-  for (const entry of data) {
-    const path = `${folder}/${entry.name}`;
-
-    if (entry.id) {
-      files.push({ bucket, path });
-    } else {
-      files.push(...await listFolderFiles(supabase, bucket, path));
-    }
-  }
-
-  return files;
 }
 
 /**
@@ -389,8 +357,10 @@ async function listFolderFiles(supabase, bucket, folder) {
  * upload that was never committed). Folders shared with another product's
  * code are left to URL matching alone.
  */
-export async function removeDeletedProductMedia(supabase, { productId, sku, urls = [] }) {
-  const objects = urls.map(parseStorageObjectUrl).filter(Boolean);
+export async function removeDeletedProductMedia(supabase, { productId, sku, urls = [] }, { env = process.env } = {}) {
+  const storage = createMediaStorage({ env, supabase });
+  const listFolderFiles = (bucket, folder) => storage.listFolder(bucket, folder).catch(() => []);
+  const objects = urls.map((url) => parseStorageObjectUrl(url, env)).filter(Boolean);
   const folder = getProductMediaFolder(sku, productId);
   const { data: others } = await supabase.from("products").select("id, sku");
   const folderShared = (Array.isArray(others) ? others : [])
@@ -398,15 +368,15 @@ export async function removeDeletedProductMedia(supabase, { productId, sku, urls
 
   if (!folderShared) {
     objects.push(
-      ...await listFolderFiles(supabase, PRODUCT_IMAGE_BUCKET, folder),
-      ...await listFolderFiles(supabase, PRODUCT_VIDEO_BUCKET, folder)
+      ...await listFolderFiles(PRODUCT_IMAGE_BUCKET, folder),
+      ...await listFolderFiles(PRODUCT_VIDEO_BUCKET, folder)
     );
   }
 
   // Uploads from before files were filed by product code sat under the id.
   if (productId) {
-    objects.push(...await listFolderFiles(supabase, PRODUCT_IMAGE_BUCKET, String(productId)));
+    objects.push(...await listFolderFiles(PRODUCT_IMAGE_BUCKET, String(productId)));
   }
 
-  return removeUnreferencedMediaFiles(supabase, objects);
+  return removeUnreferencedMediaFiles(supabase, objects, storage);
 }

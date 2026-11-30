@@ -14,6 +14,7 @@ import {
   buildProductMediaSlides,
   normalizeVideoPosition
 } from "../app/lib/product-media.js";
+import { createMediaStorage, getR2MediaConfig, parseMediaUrl } from "../app/lib/maris-database/media-storage.js";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 const gallery = [
@@ -92,7 +93,7 @@ assert.match(
 assert.match(productCard, /product\.coverImageUrl/, "Card leads with the cover image");
 assert.match(productCard, /product\.hoverImageUrl/, "Card swaps to the hover image");
 assert.match(cardCss, /@media \(hover: hover\) and \(pointer: fine\)/, "Hover swap is desktop only");
-assert.match(config, /"media-src 'self' blob: https:\/\/\*\.supabase\.co"/, "CSP lets Supabase videos play");
+assert.match(config, /`media-src 'self' blob: https:\/\/\*\.supabase\.co\$\{mediaSource\}`/, "CSP lets Supabase and R2 videos play");
 
 // --- admin media: signed uploads, commits, and storage cleanup ---------------
 
@@ -321,6 +322,45 @@ assert.deepEqual(
     "product-images/products/er-1001/hover.webp",
     "product-videos/products/er-1001/turntable.mp4"
   ]);
+}
+
+// --- Cloudflare R2 backend ---------------------------------------------------
+
+{
+  const r2Env = {
+    R2_ACCOUNT_ID: "acct123",
+    R2_ACCESS_KEY_ID: "key-id",
+    R2_SECRET_ACCESS_KEY: "secret",
+    R2_BUCKET: "maris-media",
+    NEXT_PUBLIC_MEDIA_BASE_URL: "https://media.example.com/"
+  };
+
+  assert.equal(getR2MediaConfig(r2Env).isConfigured, true);
+  assert.equal(getR2MediaConfig({ ...r2Env, R2_SECRET_ACCESS_KEY: "replace-with-r2-secret-access-key" }).isConfigured, false);
+  assert.equal(createMediaStorage({ env: {}, supabase: createMediaClient({ product: baseProduct }) }).backend, "supabase", "Without R2 settings Supabase stays in use");
+
+  const r2 = createMediaStorage({ env: r2Env });
+  assert.equal(r2.backend, "r2");
+  assert.equal(r2.publicUrl("product-videos", "products/sr-0084/turntable.mp4"), "https://media.example.com/product-videos/products/sr-0084/turntable.mp4");
+
+  const upload = await r2.createUploadUrl("product-videos", "products/sr-0084/turntable.mp4");
+  const signed = new URL(upload.signedUrl);
+  assert.equal(upload.uploadMethod, "r2");
+  assert.equal(signed.origin, "https://acct123.r2.cloudflarestorage.com");
+  assert.equal(signed.pathname, "/maris-media/product-videos/products/sr-0084/turntable.mp4");
+  assert.equal(signed.searchParams.get("X-Amz-Expires"), "900");
+  assert.ok(signed.searchParams.get("X-Amz-Signature"), "Upload URL is signed");
+
+  assert.deepEqual(
+    parseStorageObjectUrl("https://media.example.com/product-images/products/a/gallery/r%201.jpg?v=3", r2Env),
+    { bucket: "product-images", path: "products/a/gallery/r 1.jpg" }
+  );
+  assert.deepEqual(
+    parseMediaUrl(`${storageBase}/product-images/products/a/cover.jpg`, r2Env),
+    { bucket: "product-images", path: "products/a/cover.jpg" },
+    "Rows saved before the move still parse"
+  );
+  assert.equal(parseMediaUrl("https://elsewhere.example.com/product-images/a.jpg", r2Env), null);
 }
 
 console.log("product media ok");

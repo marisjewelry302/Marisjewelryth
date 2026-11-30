@@ -1557,20 +1557,30 @@
   }
 
   // ── MEDIA UPLOADS ───────────────────────────────────────────────────────────
-  // Card images and the turntable go straight from the browser to Supabase
-  // Storage on a signed URL, then a PATCH points the product at them. Nothing
-  // large passes through a Next.js route, so Vercel's ~4.5 MB body cap never
-  // applies.
+  // Card images and the turntable go straight from the browser to the media
+  // store (Cloudflare R2, or Supabase Storage) on a signed URL, then a PATCH
+  // points the product at them. Nothing large passes through a Next.js route,
+  // so Vercel's ~4.5 MB body cap never applies.
 
-  function uploadToSignedUrl(signedUrl, file, onProgress) {
+  function uploadToSignedUrl(signedUrl, file, onProgress, uploadMethod) {
     return new Promise((resolve, reject) => {
       const request = new XMLHttpRequest();
-      const body = new FormData();
+      let body = file;
 
-      body.append("cacheControl", "3600");
-      body.append("", file);
       request.open("PUT", signedUrl);
-      request.setRequestHeader("x-upsert", "true");
+
+      if (uploadMethod === "r2") {
+        // R2 takes the raw file. The committed URL carries ?v=, so a file
+        // overwritten in place can still be cached for a year.
+        request.setRequestHeader("Content-Type", file.type);
+        request.setRequestHeader("Cache-Control", "public, max-age=31536000");
+      } else {
+        body = new FormData();
+        body.append("cacheControl", "3600");
+        body.append("", file);
+        request.setRequestHeader("x-upsert", "true");
+      }
+
       request.upload.addEventListener("progress", (event) => {
         if (event.lengthComputable) {
           onProgress?.(event.loaded / event.total);
@@ -1588,7 +1598,7 @@
         try {
           message = JSON.parse(request.responseText)?.message || "";
         } catch {
-          message = "";
+          message = /<Message>([^<]*)<\/Message>/.exec(request.responseText || "")?.[1] || "";
         }
 
         reject(new Error(message || t("upload.failedStatus", { status: request.status })));
@@ -1606,7 +1616,7 @@
       body: JSON.stringify({ kind, contentType: file.type, size: file.size })
     });
 
-    await uploadToSignedUrl(upload.signedUrl, file, onProgress);
+    await uploadToSignedUrl(upload.signedUrl, file, onProgress, upload.uploadMethod);
     return upload.path;
   }
 

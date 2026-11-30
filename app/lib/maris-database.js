@@ -71,6 +71,13 @@ export {
   updateAdminProductMedia
 } from "./maris-database/product-media.js";
 export {
+  createMediaStorage,
+  createR2MediaStorage,
+  createSupabaseMediaStorage,
+  getR2MediaConfig,
+  parseMediaUrl
+} from "./maris-database/media-storage.js";
+export {
   WholesaleError,
   customerUpdateWholesaleOrder,
   readAdminWholesaleAccounts,

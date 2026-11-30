@@ -30,11 +30,14 @@ import Image from "next/image";
 import { isOptimizableImageSrc } from "../../lib/image-source";
 import { formatGemCarat } from "../../lib/gem-report";
 
-// The packaging photo lives in Supabase Storage (product-images/site/), next to the
-// product photos. The copy in assets/ is the fallback when SUPABASE_URL is not set.
-const PACKAGING_IMAGE_SRC = process.env.SUPABASE_URL
-  ? `${process.env.SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/product-images/site/maris-packaging.webp`
-  : "/assets/images/service/maris-packaging.webp";
+// The packaging photo lives with the product photos (product-images/site/) in R2,
+// or in Supabase Storage before the move. The copy in assets/ is the fallback.
+const MEDIA_BASE_URL = String(process.env.NEXT_PUBLIC_MEDIA_BASE_URL || "").trim().replace(/\/+$/, "");
+const PACKAGING_IMAGE_SRC = MEDIA_BASE_URL
+  ? `${MEDIA_BASE_URL}/product-images/site/maris-packaging.webp`
+  : process.env.SUPABASE_URL
+    ? `${process.env.SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/product-images/site/maris-packaging.webp`
+    : "/assets/images/service/maris-packaging.webp";
 
 export const revalidate = 60;
 const getProductBySlug = cache((slug) => readPublicProductBySlug(slug));

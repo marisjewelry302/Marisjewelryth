@@ -94,10 +94,11 @@ assert.deepEqual(
   [
     "https://*.google-analytics.com",
     "https://*.google.com",
+    "https://*.r2.cloudflarestorage.com",
     "https://*.supabase.co",
     "https://www.googletagmanager.com"
   ],
-  "connect-src allows only Supabase and the Google Tag Manager / GA4 origins"
+  "connect-src allows only Supabase, R2 uploads and the Google Tag Manager / GA4 origins"
 );
 assert.ok(csp.get("img-src").includes("https://*.google-analytics.com"), "img-src allows the GA4 beacon fallback");
 for (const [name, sources] of csp) {

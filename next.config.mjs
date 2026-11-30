@@ -3,17 +3,33 @@ import { fileURLToPath } from "node:url";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const isProduction = process.env.NODE_ENV === "production";
+
+// Product photos and turntables are served from Cloudflare R2 when
+// NEXT_PUBLIC_MEDIA_BASE_URL is set (its custom domain or r2.dev URL). Rows
+// saved before the move still point at Supabase Storage, so both stay allowed.
+function readMediaOrigin() {
+  try {
+    const url = new URL(String(process.env.NEXT_PUBLIC_MEDIA_BASE_URL || "").trim());
+    return url.protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+const mediaOrigin = readMediaOrigin();
+const mediaSource = mediaOrigin ? ` ${mediaOrigin.origin}` : "";
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com${isProduction ? "" : " 'unsafe-eval'"}`,
   // next/font self-hosts Urbanist and Anuphan, so no Google Fonts origin is needed.
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
-  "img-src 'self' data: blob: https://*.supabase.co https://www.googletagmanager.com https://*.google-analytics.com",
-  "connect-src 'self' https://*.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com",
-  // Turntable videos stream from Supabase Storage; admin previews a picked
-  // file from a blob: URL before it uploads.
-  "media-src 'self' blob: https://*.supabase.co",
+  `img-src 'self' data: blob: https://*.supabase.co${mediaSource} https://www.googletagmanager.com https://*.google-analytics.com`,
+  // Admin uploads PUT straight to R2's S3 endpoint on a signed URL.
+  "connect-src 'self' https://*.supabase.co https://*.r2.cloudflarestorage.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com",
+  // Turntable videos stream from R2 (or Supabase Storage); admin previews a
+  // picked file from a blob: URL before it uploads.
+  `media-src 'self' blob: https://*.supabase.co${mediaSource}`,
   // Journal articles embed YouTube videos (privacy-enhanced domain only).
   "frame-src https://www.youtube-nocookie.com",
   "object-src 'none'",
@@ -40,9 +56,12 @@ const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
-    // Product photography is served from Supabase Storage; everything else comes
-    // from the same origin through the /assets/* route handler.
-    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }],
+    // Product photography is served from R2 (or Supabase Storage); everything
+    // else comes from the same origin through the /assets/* route handler.
+    remotePatterns: [
+      { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
+      ...(mediaOrigin ? [{ protocol: "https", hostname: mediaOrigin.hostname, pathname: "/**" }] : [])
+    ],
     formats: ["image/avif", "image/webp"],
     // Vercel's Hobby plan caps image transformations at 5K/month and blocks
     // optimization once exceeded. Serve files as stored (Supabase CDN / /assets)

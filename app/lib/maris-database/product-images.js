@@ -1,9 +1,10 @@
-// Product gallery images: upload, removal, and ordering against Supabase
-// Storage. These are the product page's views; the catalogue card's cover and
+// Product gallery images: upload, removal, and ordering. Files go to the media
+// store (Cloudflare R2, or Supabase Storage when R2 is not set up). These are the product page's views; the catalogue card's cover and
 // hover images live on the product row (see ./product-media.js).
 
 import { createSupabaseAdminClient, getSupabaseAdminConfig } from "./connection.js";
 import { compressProductImage } from "./image-compress.js";
+import { createMediaStorage } from "./media-storage.js";
 import {
   PRODUCT_IMAGE_BUCKET,
   getProductMediaFolder,
@@ -88,37 +89,37 @@ export async function uploadAdminProductImage(
   const compressed = await compressProductImage(buffer, contentType);
   const ext = compressed.ext || originalExt;
   const folder = `${getProductMediaFolder(sku, productId)}/gallery`;
+  const storage = createMediaStorage({ env, supabase });
   // Gallery names are unique (upsert is off), so the file never changes under
   // its URL and can be cached for a year.
-  const upload = (name) => supabase.storage
-    .from(PRODUCT_IMAGE_BUCKET)
-    .upload(`${folder}/${name}.${ext}`, compressed.buffer, {
+  const upload = async (name) => {
+    const path = `${folder}/${name}.${ext}`;
+    const { error } = await storage.upload(PRODUCT_IMAGE_BUCKET, path, compressed.buffer, {
       contentType: compressed.contentType,
       cacheControl: "31536000",
       upsert: false
     });
 
-  // Keep the file's own name so Storage reads like the folder on the desk. Only
-  // when that name is already taken does a short suffix keep both files.
-  let { data: uploadData, error: uploadError } = await upload(stem);
+    return { path, error };
+  };
 
-  if (uploadError && /already exists|duplicate/i.test(uploadError.message || "")) {
-    ({ data: uploadData, error: uploadError } = await upload(`${stem}-${Math.random().toString(36).slice(2, 6)}`));
+  // Keep the file's own name so storage reads like the folder on the desk. Only
+  // when that name is already taken does a short suffix keep both files.
+  let { path: uploadedPath, error: uploadError } = await upload(stem);
+
+  if (uploadError?.conflict) {
+    ({ path: uploadedPath, error: uploadError } = await upload(`${stem}-${Math.random().toString(36).slice(2, 6)}`));
   }
 
   if (uploadError) {
     throw new AdminProductImageUploadError(uploadError.message || "Image could not be uploaded.", 500);
   }
 
-  const { data: publicUrlData } = supabase.storage
-    .from(PRODUCT_IMAGE_BUCKET)
-    .getPublicUrl(uploadData.path);
-
   const { data, error } = await supabase
     .from("product_images")
     .insert({
       product_id: productId,
-      image_url: publicUrlData?.publicUrl || "",
+      image_url: storage.publicUrl(PRODUCT_IMAGE_BUCKET, uploadedPath),
       alt_text: altText || "",
       sort_order: Number(sortOrder) || 0,
       is_primary: isPrimary === true,
@@ -129,7 +130,7 @@ export async function uploadAdminProductImage(
 
   if (error) {
     // The row never landed, so the file it was for has nothing pointing at it.
-    await supabase.storage.from(PRODUCT_IMAGE_BUCKET).remove([uploadData.path]);
+    await storage.remove(PRODUCT_IMAGE_BUCKET, [uploadedPath]);
     throw new AdminProductImageUploadError(error.message || "Image record could not be saved.", 500);
   }
 
@@ -172,7 +173,7 @@ export async function deleteAdminProductImage(
   // shows it - after the backfill most covers are a gallery photo.
   const cleanup = await removeUnreferencedMediaFiles(
     supabase,
-    (Array.isArray(rows) ? rows : []).map((row) => parseStorageObjectUrl(row.image_url))
+    (Array.isArray(rows) ? rows : []).map((row) => parseStorageObjectUrl(row.image_url, env))
   );
 
   return {

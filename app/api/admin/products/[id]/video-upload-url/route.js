@@ -59,6 +59,7 @@ export async function POST(request, { params }) {
       kind: upload.kind,
       path: upload.path,
       signedUrl: upload.signedUrl,
+      uploadMethod: upload.uploadMethod,
       contentType: upload.contentType,
       maxBytes: upload.maxBytes
     });
