@@ -6,6 +6,7 @@ import Image from "next/image";
 import HeroSlider from "../HeroSlider";
 import HomeSignupPopup from "../HomeSignupPopup";
 import JsonLd from "./JsonLd";
+import RingGuideBanner from "../ring-guide/RingGuideBanner";
 import { HOME_FAQS_TH, homeCopy } from "../lib/home-copy";
 import { THAI_LOCALE, localizePath } from "../lib/i18n";
 import { readPublicBestSellerProducts, readPublicCatalogueProducts } from "../lib/maris-database.js";
@@ -136,6 +137,8 @@ export default async function HomeView({ locale = "en" }) {
             </a>
           ))}
         </div>
+
+        <RingGuideBanner locale={locale} className="ring-guide-banner--home" />
       </section>
 
       <section className="atelier-reveal" aria-label={c.catalogueLabel}>

@@ -8,12 +8,12 @@ import "../../assets/css/ring-guide.css";
 // right under the page header. Other categories show nothing.
 export const RING_GUIDE_BANNER_COLLECTIONS = ["engagement-ring", "wedding-bands", "wedding-set"];
 
-export default function RingGuideBanner({ locale = "en" }) {
+export default function RingGuideBanner({ locale = "en", className = "" }) {
   const lang = locale === THAI_LOCALE ? "th" : "en";
   const t = RING_GUIDE_TEXT[lang];
 
   return (
-    <aside className="ring-guide-banner" aria-label={t.eyebrow}>
+    <aside className={`ring-guide-banner${className ? ` ${className}` : ""}`} aria-label={t.eyebrow}>
       <div className="ring-guide-banner__art">
         <RingGuideIcon name="shape-oval" />
         <RingGuideIcon name="prong-four" />

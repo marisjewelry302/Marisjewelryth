@@ -390,6 +390,11 @@
   background: var(--maris-paper);
 }
 
+/* On the home page it closes the "shop by category" grid. */
+.ring-guide-banner--home {
+  margin: clamp(28px, 3.5vw, 44px) auto 0;
+}
+
 .ring-guide-banner__art {
   display: flex;
   flex: none;
