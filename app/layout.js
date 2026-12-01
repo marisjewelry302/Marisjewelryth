@@ -16,6 +16,7 @@ import SiteFooter from "./components/SiteFooter";
 import SkipLink from "./components/SkipLink";
 import SnowfallEffect from "./components/SnowfallEffect";
 import SiteHeader from "./components/SiteHeader";
+import VercelAnalytics from "./components/VercelAnalytics";
 import {
   buildLocalBusinessJsonLd,
   buildOrganizationJsonLd,
@@ -91,6 +92,7 @@ export default function RootLayout({ children }) {
         <SiteFooter />
         {process.env.VERCEL_ENV === "production" && <GoogleTagManager />}
         {process.env.VERCEL_ENV === "production" && <ContactClickTracker />}
+        {process.env.VERCEL_ENV === "production" && <VercelAnalytics />}
         <SnowfallEffect />
       </body>
     </html>
