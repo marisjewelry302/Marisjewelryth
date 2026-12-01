@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import { useCustomerSession } from "../../hooks/useCustomerSession";
 import { useShopLocale } from "../../hooks/useShopLocale";
 import { isOptimizableImageSrc } from "../../lib/image-source";
 import { fill } from "../../lib/i18n";
@@ -155,6 +156,32 @@ export default function CustomOrderForm({ productCode, productImage = null, prod
   const formRef = useRef(null);
   // Selector of the dialog field to focus once the dialog has opened.
   const pendingFocusRef = useRef("");
+
+  // A signed-in customer gets their account name, email and phone filled in.
+  // Only empty fields are filled, so anything already typed is kept.
+  const { customer } = useCustomerSession();
+
+  useEffect(() => {
+    const form = formRef.current;
+
+    if (!customer || !form) {
+      return;
+    }
+
+    const accountValues = {
+      full_name: customer.fullName,
+      email: customer.email,
+      contact_number: customer.phone
+    };
+
+    Object.entries(accountValues).forEach(([name, value]) => {
+      const input = form.elements.namedItem(name);
+
+      if (input && !input.value && value) {
+        input.value = value;
+      }
+    });
+  }, [customer]);
 
   const selectedOptionSummary = useMemo(() => buildSelectedOptionSummary(options, o), [options, o]);
 
