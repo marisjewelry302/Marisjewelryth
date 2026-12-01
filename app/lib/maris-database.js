@@ -70,6 +70,7 @@ export {
   createAdminProductMediaUploadUrl,
   updateAdminProductMedia
 } from "./maris-database/product-media.js";
+export { selectAllRows } from "./maris-database/shared.js";
 export {
   createMediaStorage,
   createR2MediaStorage,

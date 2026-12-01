@@ -803,6 +803,16 @@ const galleryUrl = (name) => `https://example.supabase.co/storage/v1/object/publ
 
 // `coverUrl` is what the product's cover still points at, so deleting that
 // gallery row must leave its file alone.
+// A select() result that also takes the .order().range() paging selectAllRows uses.
+function pagedRows(data) {
+  const query = {
+    order() { return query; },
+    range() { return query; },
+    then(resolve, reject) { return Promise.resolve({ data, error: null }).then(resolve, reject); }
+  };
+  return query;
+}
+
 function createProductImageActionClient({ coverUrl = "" } = {}) {
   const state = {
     deletes: [],
@@ -854,8 +864,8 @@ function createProductImageActionClient({ coverUrl = "" } = {}) {
     from(tableName) {
       if (tableName === "products") {
         return {
-          async select() {
-            return { data: [{ cover_image_url: coverUrl, hover_image_url: null, video_url: null, video_poster_url: null }], error: null };
+          select() {
+            return pagedRows([{ cover_image_url: coverUrl, hover_image_url: null, video_url: null, video_poster_url: null }]);
           }
         };
       }
@@ -869,9 +879,9 @@ function createProductImageActionClient({ coverUrl = "" } = {}) {
         update(payload) {
           return makeQuery("update", payload);
         },
-        async select() {
+        select() {
           // The deleted row is already gone.
-          return { data: [], error: null };
+          return pagedRows([]);
         }
       };
     }

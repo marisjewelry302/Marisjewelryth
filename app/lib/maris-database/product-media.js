@@ -11,6 +11,7 @@
 
 import { createSupabaseAdminClient, getSupabaseAdminConfig } from "./connection.js";
 import { createMediaStorage, parseMediaUrl } from "./media-storage.js";
+import { selectAllRows } from "./shared.js";
 import { normalizeVideoPosition } from "../product-media.js";
 
 export const PRODUCT_IMAGE_BUCKET = "product-images";
@@ -240,8 +241,8 @@ async function readReferencedStorageKeys(supabase, candidateKeys) {
   }
 
   const [images, products] = await Promise.all([
-    supabase.from("product_images").select("image_url"),
-    supabase.from("products").select(MEDIA_COLUMNS.join(", "))
+    selectAllRows(supabase, "product_images", "image_url"),
+    selectAllRows(supabase, "products", MEDIA_COLUMNS.join(", "))
   ]);
 
   if (images.error || products.error) {

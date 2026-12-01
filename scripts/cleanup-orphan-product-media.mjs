@@ -14,7 +14,7 @@
 // referenced rather than swept.
 
 import { readFile } from "node:fs/promises";
-import { createMediaStorage, createSupabaseAdminClient, parseMediaUrl } from "../app/lib/maris-database.js";
+import { createMediaStorage, createSupabaseAdminClient, parseMediaUrl, selectAllRows } from "../app/lib/maris-database.js";
 
 const BUCKETS = ["product-images", "product-videos"];
 const QUARANTINE_PREFIX = "_orphaned";
@@ -129,7 +129,7 @@ async function readReferencedPaths(supabase) {
     }
   };
 
-  const images = await supabase.from("product_images").select("image_url");
+  const images = await selectAllRows(supabase, "product_images", "image_url");
 
   if (images.error) {
     throw new Error(`Could not read product_images: ${images.error.message}`);
@@ -137,7 +137,7 @@ async function readReferencedPaths(supabase) {
 
   images.data.forEach((row) => add(row.image_url));
 
-  const products = await supabase.from("products").select(PRODUCT_MEDIA_COLUMNS.join(", "));
+  const products = await selectAllRows(supabase, "products", PRODUCT_MEDIA_COLUMNS.join(", "));
 
   if (products.error) {
     // Before the product media migration there are no such columns, and so

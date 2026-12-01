@@ -22,7 +22,8 @@ import {
   createR2MediaStorage,
   createSupabaseAdminClient,
   createSupabaseMediaStorage,
-  parseMediaUrl
+  parseMediaUrl,
+  selectAllRows
 } from "../app/lib/maris-database.js";
 
 const BUCKETS = ["product-images", "product-videos"];
@@ -100,8 +101,8 @@ async function copyFile(supabase, r2, file) {
 // Every stored media URL that still points at Supabase.
 async function readSupabaseUrls(supabase) {
   const rows = [];
-  const images = await supabase.from("product_images").select("id, image_url");
-  const products = await supabase.from("products").select(["id", ...PRODUCT_MEDIA_COLUMNS].join(", "));
+  const images = await selectAllRows(supabase, "product_images", "id, image_url");
+  const products = await selectAllRows(supabase, "products", ["id", ...PRODUCT_MEDIA_COLUMNS].join(", "));
 
   if (images.error) throw new Error(`Could not read product_images: ${images.error.message}`);
   if (products.error) throw new Error(`Could not read products: ${products.error.message}`);

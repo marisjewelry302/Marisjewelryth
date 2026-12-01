@@ -143,6 +143,8 @@ function createMediaClient({ product, objects = {}, galleryImages = [] }) {
           filters: {},
           select() { return query; },
           eq(column, value) { query.filters[column] = value; return query; },
+          order() { return query; },
+          range() { return query; },
           async maybeSingle() {
             const row = galleryImages.find((image) => image.id === query.filters.id && query.filters.product_id === state.product.id);
             return { data: row ? { image_url: row.image_url } : null, error: null };
@@ -159,6 +161,8 @@ function createMediaClient({ product, objects = {}, galleryImages = [] }) {
         select() {
           const query = {
             eq() { return query; },
+            order() { return query; },
+            range() { return query; },
             async maybeSingle() { return { data: { ...state.product }, error: null }; },
             then(resolve) { resolve({ data: [{ ...state.product }], error: null }); }
           };
