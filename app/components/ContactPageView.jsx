@@ -2,7 +2,6 @@ import ContactMethodFields from "./ContactMethodFields";
 import LeadForm from "./LeadForm";
 import { baseText } from "../lib/ui-text-base";
 import { THAI_LOCALE, localizePath } from "../lib/i18n";
-import { SOCIAL_LINKS } from "../lib/social-links";
 
 // Option values are what the atelier receives in the inquiry email, so they stay
 // in English for both languages; only the visible labels are translated.
@@ -161,12 +160,6 @@ export default function ContactPageView({ locale = "en", defaultService }) {
                     <strong>{item.title}</strong>
                     <p>{item.text}</p>
                   </article>
-                ))}
-              </div>
-
-              <div className="contact-social">
-                {SOCIAL_LINKS.map((item) => (
-                  <a key={item.key} href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a>
                 ))}
               </div>
             </section>

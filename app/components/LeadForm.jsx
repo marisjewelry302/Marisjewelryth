@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 
 import { useLocale } from "../hooks/useLocale";
 import { trackEvent } from "../lib/track";
+import ContactSocialStrip from "./ContactSocialStrip";
 
 const INQUIRY_ENDPOINT = "/api/inquiries";
 
@@ -235,6 +236,8 @@ export default function LeadForm({
             : type === "quote" ? copy.submitQuote : type === "newsletter" ? copy.submitNewsletter : copy.submitContact}
         </button>
       </form>
+
+      {type !== "newsletter" && <ContactSocialStrip />}
 
       {result && (
         <div className="submission-result">

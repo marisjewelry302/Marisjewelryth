@@ -182,6 +182,8 @@ const en = {
     close: "Close cookie settings"
   },
   lead: {
+    socialTitle: "Prefer to chat?",
+    socialText: "Message Maris directly on LINE or social media for a faster reply.",
     messages: {
       contact: {
         status: "Your inquiry has been sent to the Maris atelier.",
@@ -458,6 +460,8 @@ const th = {
     close: "ปิดการตั้งค่าคุกกี้"
   },
   lead: {
+    socialTitle: "อยากคุยกับเราโดยตรง?",
+    socialText: "ทักแชท Maris ทาง LINE หรือโซเชียลมีเดียได้เลย ตอบไวกว่าอีเมล",
     messages: {
       contact: {
         status: "ส่งข้อความของคุณถึงห้องทำงาน Maris แล้ว",

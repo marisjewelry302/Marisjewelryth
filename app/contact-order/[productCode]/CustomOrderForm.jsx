@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import ContactSocialStrip from "../../components/ContactSocialStrip";
 import { useCustomerSession } from "../../hooks/useCustomerSession";
 import { useShopLocale } from "../../hooks/useShopLocale";
 import { isOptimizableImageSrc } from "../../lib/image-source";
@@ -559,6 +560,8 @@ export default function CustomOrderForm({ productCode, productImage = null, prod
             </button>
           </form>
           )}
+
+          <ContactSocialStrip className="custom-order-social" />
         </div>
       </section>
 
