@@ -58,7 +58,7 @@ This site is launch-ready as a public brand and catalogue website. Supabase back
 
 ## Google Tag Manager and GA4
 
-The shared layout mounts `GoogleTagManager` with container `GTM-M3PZSLMH`
+The shared layout mounts `GoogleTagManager` with container `GTM-5DJTJL6R`
 only when Vercel sets `VERCEL_ENV=production`. Local and Preview builds do
 not mount the tracker, so they cannot contaminate production reports.
 It waits for analytics opt-in in the existing cookie banner. Necessary-only
@@ -74,7 +74,7 @@ Additional tags need their own consent checks and explicit CSP review.
 ### Required Tag Manager setup
 
 Installing the container alone does not create a Google Analytics property.
-In Tag Manager, open `GTM-M3PZSLMH`, add a Google tag using the actual GA4
+In Tag Manager, open `GTM-5DJTJL6R`, add a Google tag using the actual GA4
 Measurement ID (`G-...`) from the website's web data stream, set the trigger
 to Initialization - All Pages, and publish the container. Keep Google tag
 built-in consent checks enabled. Do not install another direct GA4 snippet
@@ -112,7 +112,7 @@ messages, addresses and product notes are never passed in.
 
 #### Tag Manager setup for events
 
-In `GTM-M3PZSLMH`:
+In `GTM-5DJTJL6R`:
 
 1. Variables: create five **Data Layer Variable** variables (Version 2), one per
    key, each named after and reading its key: `form_type`, `method`,

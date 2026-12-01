@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { onCookieConsentChange, readCookieConsent } from "../lib/cookie-consent";
 
-const CONTAINER_ID = "GTM-M3PZSLMH";
+const CONTAINER_ID = "GTM-5DJTJL6R";
 const SCRIPT_ID = "maris-google-tag-manager";
 let consentInitialized = false;
 

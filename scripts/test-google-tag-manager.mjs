@@ -61,7 +61,7 @@ noConsent.change({ analytics: false, marketing: true });
 check(noConsent.scripts.length === 0, "Marketing-only does not opt into analytics");
 noConsent.change({ analytics: true, marketing: false });
 check(noConsent.scripts.length === 1, "Analytics opt-in loads GTM");
-check(noConsent.scripts[0].src === "https://www.googletagmanager.com/gtm.js?id=GTM-M3PZSLMH", "Correct container");
+check(noConsent.scripts[0].src === "https://www.googletagmanager.com/gtm.js?id=GTM-5DJTJL6R", "Correct container");
 check(noConsent.scripts[0].async === true, "GTM loads asynchronously");
 const queue = noConsent.window.dataLayer;
 check(queue[0][0] === "consent" && queue[0][1] === "default", "Consent defaults precede GTM");
