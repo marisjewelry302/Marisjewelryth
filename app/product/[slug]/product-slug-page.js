@@ -18,6 +18,8 @@ import WishlistButton from "../../components/WishlistButton";
 import ProductGallery from "./ProductGallery";
 import { ProductContactLink, ProductMetalProvider, ProductMetalSelector } from "./ProductMetalContext";
 import AddToBagButton from "./AddToBagButton";
+import SocialIcon from "../../components/SocialIcon";
+import { getSocialLink } from "../../lib/social-links";
 import {
   buildBreadcrumbJsonLd,
   buildPageMetadata,
@@ -29,6 +31,10 @@ import { uiText } from "../../lib/ui-text";
 import Image from "next/image";
 import { isOptimizableImageSrc } from "../../lib/image-source";
 import { formatGemCarat } from "../../lib/gem-report";
+
+// Chat shortcuts under "Contact Maris to Order", for customers who would
+// rather message the shop than fill in the order form.
+const PRODUCT_SOCIAL_LINKS = ["line", "facebook", "instagram"].map(getSocialLink).filter(Boolean);
 
 // The packaging photo lives with the product photos (product-images/site/) in R2,
 // or in Supabase Storage before the move. The copy in assets/ is the fallback.
@@ -235,6 +241,24 @@ export async function ProductPageView({ params, locale = "en" }) {
                 >
                   {t.contactToOrder}
                 </ProductContactLink>
+                <div className="product-social" role="group" aria-label={t.chatWithMaris}>
+                  <span className="product-social-label">{t.chatWithMaris}</span>
+                  <div className="product-social-links">
+                    {PRODUCT_SOCIAL_LINKS.map((item) => (
+                      <a
+                        key={item.key}
+                        className={`product-social-link is-${item.key}`}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={item.label}
+                        title={item.label}
+                      >
+                        <SocialIcon label={item.label} />
+                      </a>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <p className="product-note">{t.availabilityNote}</p>
