@@ -136,7 +136,12 @@ function createR2Storage(config) {
       if (cacheControl) headers["Cache-Control"] = /^\d+$/.test(String(cacheControl)) ? `public, max-age=${cacheControl}` : cacheControl;
       if (!upsert) headers["If-None-Match"] = "*";
 
-      const response = await aws.fetch(objectUrl(bucket, path), { method: "PUT", headers, body });
+      // aws.fetch() wraps the body in a Request, which Node sends as a chunked
+      // stream; R2 rejects that with 411 Length Required. Sign, then send the
+      // bytes ourselves so fetch sets Content-Length.
+      const bytes = typeof body === "string" ? new TextEncoder().encode(body) : body;
+      const signed = await aws.sign(objectUrl(bucket, path), { method: "PUT", headers, body: bytes });
+      const response = await fetch(signed.url, { method: "PUT", headers: signed.headers, body: bytes });
 
       if (response.status === 412) {
         return { error: { message: "The resource already exists", conflict: true } };
