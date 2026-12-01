@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+
+const { buildMetaCatalogItems, buildMetaCatalogXml, toMetaCatalogItem } = await import("../app/lib/meta-catalog.js");
+
+const ring = {
+  sku: "SR0050ER",
+  slug: "sr-0050",
+  collection: "engagement-ring",
+  category: "Rings",
+  description: "Oval solitaire <b>&</b> pavé band",
+  basePrice: 45900,
+  primaryImageUrl: "https://media.marisjewelry.com/sr-0050/white-front.webp",
+  coverImageUrl: "https://media.marisjewelry.com/sr-0050/white-front.webp",
+  images: [
+    { imageUrl: "https://media.marisjewelry.com/sr-0050/white-front.webp" },
+    { imageUrl: "https://media.marisjewelry.com/sr-0050/white-side.webp" },
+    { imageUrl: "/assets/images/local-only.webp" }
+  ]
+};
+
+const item = toMetaCatalogItem(ring);
+assert.equal(item.id, "SR 0050 ER", "The id is the formatted product code");
+assert.equal(item.title, "Diamond Ring SR 0050 ER");
+assert.equal(item.price, "45900.00 THB");
+assert.equal(item.availability, "in stock");
+assert.equal(item.condition, "new");
+assert.equal(item.link, "https://marisjewelry.com/product/sr0050er", "Links to the canonical product page");
+assert.equal(item.imageLink, "https://media.marisjewelry.com/sr-0050/white-front.webp");
+assert.deepEqual(item.additionalImageLinks, [
+  "https://media.marisjewelry.com/sr-0050/white-side.webp",
+  "https://marisjewelry.com/assets/images/local-only.webp"
+], "Images are absolute and not repeated");
+assert.equal(item.brand, "Maris Jewelry");
+assert.equal(item.googleProductCategory, "Apparel & Accessories > Jewelry > Rings");
+assert.equal(item.productType, "Engagement Rings");
+
+// Pieces without a price or photo are left out rather than listed with invented data.
+assert.equal(toMetaCatalogItem({ ...ring, basePrice: null }), null);
+assert.equal(toMetaCatalogItem({ ...ring, basePrice: 0 }), null);
+assert.equal(toMetaCatalogItem({ ...ring, primaryImageUrl: "", coverImageUrl: "", images: [] }), null);
+assert.equal(toMetaCatalogItem({ ...ring, sku: "" }), null);
+
+// A blank description gets a truthful fallback instead of "-".
+const fallback = toMetaCatalogItem({ ...ring, description: "-" });
+assert.match(fallback.description, /^Diamond Ring SR 0050 ER from Engagement Rings\. Made to order/);
+
+// Earrings map to their own Google category.
+assert.equal(
+  toMetaCatalogItem({ ...ring, sku: "SE 0012", collection: "earrings" }).googleProductCategory,
+  "Apparel & Accessories > Jewelry > Earrings"
+);
+
+// Duplicate codes keep only the first row.
+assert.equal(buildMetaCatalogItems([ring, { ...ring, sku: "SR 0050 ER" }]).length, 1);
+
+const xml = buildMetaCatalogXml([ring, { ...ring, sku: "SR 0051 ER", basePrice: null }]);
+assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+assert.ok(xml.includes('xmlns:g="http://base.google.com/ns/1.0"'));
+assert.equal((xml.match(/<item>/g) || []).length, 1, "Only the priced piece is listed");
+assert.ok(xml.includes("<g:description>Oval solitaire &lt;b&gt;&amp;&lt;/b&gt; pavé band</g:description>"), "Text is XML-escaped");
+assert.ok(!/<b>/.test(xml), "No raw markup leaks into the feed");
+
+const empty = buildMetaCatalogXml([]);
+assert.ok(empty.includes("<channel>") && !empty.includes("<item>"));
+
+console.log("PASS: Meta catalog feed items, filtering, escaping and XML shape.");
