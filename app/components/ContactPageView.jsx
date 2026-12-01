@@ -110,7 +110,7 @@ const copy = {
   }
 };
 
-export default function ContactPageView({ locale = "en", defaultService }) {
+export default function ContactPageView({ locale = "en", defaultService, defaultMessage }) {
   const c = copy[locale === THAI_LOCALE ? "th" : "en"];
   const link = (path) => localizePath(path, locale);
   const optional = baseText[locale === THAI_LOCALE ? "th" : "en"].lead.optional;
@@ -206,7 +206,7 @@ export default function ContactPageView({ locale = "en", defaultService }) {
 
                 <label>
                   <span>{c.notes} {optional}</span>
-                  <textarea name="message" placeholder={c.notesPlaceholder} />
+                  <textarea name="message" placeholder={c.notesPlaceholder} defaultValue={defaultMessage} rows={defaultMessage ? 8 : undefined} />
                 </label>
 
                 <p className="inquiry-form-note">{c.formNote}</p>

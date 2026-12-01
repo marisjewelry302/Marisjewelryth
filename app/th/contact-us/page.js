@@ -9,6 +9,9 @@ export const metadata = buildPageMetadata({
 });
 
 export default async function ContactUsThaiPage({ searchParams }) {
-  const { service } = await searchParams;
-  return <ContactPageView locale="th" defaultService={typeof service === "string" ? service : undefined} />;
+  const { service, brief } = await searchParams;
+  // The Ring Style Finder sends its summary as `brief`; it only pre-fills the
+  // notes box, which the shopper can still edit before sending.
+  const defaultMessage = typeof brief === "string" ? brief.slice(0, 1500) : undefined;
+  return <ContactPageView locale="th" defaultService={typeof service === "string" ? service : undefined} defaultMessage={defaultMessage} />;
 }

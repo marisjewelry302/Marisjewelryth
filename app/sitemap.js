@@ -47,6 +47,7 @@ export default async function sitemap() {
     "wholesale",
     "newsletter",
     "request-quote",
+    "ring-guide",
     "journal"
   ];
 

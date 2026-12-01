@@ -26,6 +26,7 @@ export const TRANSLATED_ROUTES = [
   "/newsletter",
   "/journal",
   "/request-quote",
+  "/ring-guide",
   "/shopping-bag",
   "/wishlist",
   "/account",
