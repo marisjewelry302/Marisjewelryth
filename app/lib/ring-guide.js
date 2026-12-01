@@ -251,7 +251,10 @@ export const RING_GUIDE_TEXT = {
     copied: "Copied. Paste it into the chat.",
     copyFailed: "Could not copy. Please select the text above.",
     note: "Every answer is a starting point. Final details, stone sizes and prices are confirmed by the Maris atelier.",
-    progress: "Progress"
+    progress: "Progress",
+    bannerTitle: "Not sure which style is you?",
+    bannerText: "Pick a diamond shape, prongs and setting step by step, and our atelier will help design it.",
+    bannerCta: "Help me choose"
   },
   th: {
     metaTitle: "ช่วยเลือกแบบแหวน | Maris Jewelry",
@@ -274,6 +277,9 @@ export const RING_GUIDE_TEXT = {
     copied: "คัดลอกแล้ว นำไปวางในแชทได้เลย",
     copyFailed: "คัดลอกไม่สำเร็จ กรุณาเลือกข้อความด้านบนเอง",
     note: "ทุกคำตอบเป็นจุดเริ่มต้น รายละเอียดสุดท้าย ขนาดเพชร และราคา ทีมช่าง Maris จะยืนยันให้อีกครั้ง",
-    progress: "ความคืบหน้า"
+    progress: "ความคืบหน้า",
+    bannerTitle: "ยังไม่แน่ใจว่าชอบแบบไหน?",
+    bannerText: "เลือกทรงเพชร เตย และแนวฝังทีละขั้นแบบดูภาพ แล้วให้ทีมช่าง Maris ช่วยออกแบบให้",
+    bannerCta: "ให้เราช่วยเลือก"
   }
 };

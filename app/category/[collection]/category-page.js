@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import "../../../assets/css/category.css";
 import CategoryProducts from "./CategoryProducts";
 import JsonLd from "../../components/JsonLd";
+import RingGuideBanner, { RING_GUIDE_BANNER_COLLECTIONS } from "../../ring-guide/RingGuideBanner";
 import { COLLECTION_ORDER, getCollection, productMatchesCollection } from "../../lib/collections";
 import { THAI_LOCALE } from "../../lib/i18n";
 import { readPublicCatalogueProducts } from "../../lib/maris-database.js";
@@ -81,6 +82,8 @@ export default async function CategoryPageView({ params, locale = "en" }) {
           <h1>{collection.title}</h1>
           <p className="category-lead">{collection.lead}</p>
         </section>
+
+        {RING_GUIDE_BANNER_COLLECTIONS.includes(collection.slug) ? <RingGuideBanner locale={locale} /> : null}
 
         <CategoryProducts products={products} collectionTitle={collection.title} collectionSlug={collection.slug} />
       </main>

@@ -23,8 +23,7 @@ const en = {
     iconsLabel: "Account and shopping links",
     primary: [
       { href: "/category/wedding-set", label: "Wedding set" },
-      { href: "/category/engagement-ring", label: "Engagement ring" },
-      { href: "/ring-guide", label: "Ring finder" }
+      { href: "/category/engagement-ring", label: "Engagement ring" }
     ],
     groups: [
       {
@@ -302,8 +301,7 @@ const th = {
     iconsLabel: "ลิงก์บัญชีและการซื้อสินค้า",
     primary: [
       { href: "/category/wedding-set", label: "เซ็ตแหวนคู่" },
-      { href: "/category/engagement-ring", label: "แหวนหมั้น" },
-      { href: "/ring-guide", label: "ช่วยเลือกแบบแหวน" }
+      { href: "/category/engagement-ring", label: "แหวนหมั้น" }
     ],
     groups: [
       {

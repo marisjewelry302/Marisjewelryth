@@ -377,6 +377,88 @@
   }
 }
 
+/* Banner on the ring category pages */
+.ring-guide-banner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: min(1080px, calc(100% - 32px));
+  margin: 8px auto 28px;
+  padding: 16px 22px;
+  border: 1px solid var(--maris-hairline);
+  border-radius: 18px;
+  background: var(--maris-paper);
+}
+
+.ring-guide-banner__art {
+  display: flex;
+  flex: none;
+}
+
+.ring-guide-banner__art .rg-icon {
+  width: 46px;
+  height: 46px;
+}
+
+.ring-guide-banner__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.ring-guide-banner__title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--maris-teal);
+}
+
+.ring-guide-banner__text {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--maris-muted);
+}
+
+.ring-guide-banner__cta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--maris-teal);
+  color: var(--maris-white);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ring-guide-banner__cta:hover {
+  background: var(--maris-gold);
+}
+
+.ring-guide-banner__cta:focus-visible {
+  outline: 3px solid var(--maris-gold-text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .ring-guide-banner {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .ring-guide-banner__art {
+    display: none;
+  }
+
+  .ring-guide-banner__cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ring-guide__option,
   .ring-guide__bar > span {
