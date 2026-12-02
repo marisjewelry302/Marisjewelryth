@@ -10,11 +10,15 @@ import {
   buildRingGuideSummary,
   findRingGuideOption,
   getRingGuideCatalogueLink,
-  getRingGuideSteps
+  getRingGuideSteps,
+  pruneRingGuideAnswers,
+  rankRingGuideProducts
 } from "../lib/ring-guide";
+import { RING_GUIDE_PRODUCT_TAGS } from "../lib/ring-guide-products";
 import { RING_GUIDE_IMAGES } from "../lib/ring-guide-images";
 import { getSocialLink } from "../lib/social-links";
 import RingGuideIcon from "./RingGuideIcons";
+import ProductCard from "../components/ProductCard";
 
 // Options use the studio's own renders where scripts/ring-guide-images.mjs has
 // made one, and the line icon otherwise. The label beside it names the option,
@@ -27,7 +31,7 @@ function OptionArt({ option }) {
   return <RingGuideIcon name={option.icon} />;
 }
 
-export default function RingGuide({ locale = "en" }) {
+export default function RingGuide({ locale = "en", products = [] }) {
   const lang = locale === "th" ? "th" : "en";
   const t = RING_GUIDE_TEXT[lang];
   const link = (path) => localizePath(path, lang);
@@ -63,7 +67,7 @@ export default function RingGuide({ locale = "en" }) {
     // to change one choice does not wipe the rest.
     const next = step.id === "type" && answers.type !== optionId
       ? { type: optionId }
-      : { ...answers, [step.id]: optionId };
+      : pruneRingGuideAnswers({ ...answers, [step.id]: optionId });
     setAnswers(next);
     const nextSteps = getRingGuideSteps(next);
     const currentPosition = nextSteps.findIndex((item) => item.id === step.id);
@@ -77,6 +81,7 @@ export default function RingGuide({ locale = "en" }) {
   }
 
   const summary = isResult ? buildRingGuideSummary(answers, lang) : "";
+  const matches = isResult ? rankRingGuideProducts(products, RING_GUIDE_PRODUCT_TAGS, answers) : [];
   const line = getSocialLink("line");
 
   async function copySummary() {
@@ -194,6 +199,18 @@ export default function RingGuide({ locale = "en" }) {
             <p className="ring-guide__note">{t.note}</p>
           </div>
         )}
+
+        {matches.length ? (
+          <section className="ring-guide__matches category-page" aria-labelledby="ring-guide-matches-title">
+            <h2 id="ring-guide-matches-title">{t.matchesTitle}</h2>
+            <p className="ring-guide__note">{t.matchesLead}</p>
+            <div className="products">
+              {matches.map((product) => (
+                <ProductCard key={product.id || product.sku} product={product} />
+              ))}
+            </div>
+          </section>
+        ) : null}
       </section>
     </main>
   );

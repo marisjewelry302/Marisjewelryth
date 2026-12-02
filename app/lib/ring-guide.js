@@ -91,7 +91,8 @@ const STEPS = {
       { id: "six-round", icon: "prong-six", label: { en: "6 prongs", th: "6 เตย" }, desc: { en: "Extra security and a rounder outline.", th: "จับเพชรแน่นขึ้น เม็ดดูกลมสวย" } },
       { id: "claw", icon: "prong-claw", label: { en: "Claw / eagle prongs", th: "เตยเล็บเหยี่ยว (Claw)" }, desc: { en: "Fine pointed tips that cover very little of the stone.", th: "ปลายเตยเรียวแหลม บังเพชรน้อย ดูพลิ้ว" } },
       { id: "double", icon: "prong-double", label: { en: "Double prongs", th: "เตยคู่" }, desc: { en: "Pairs of prongs: detailed and very secure.", th: "เตยจับเป็นคู่ ดูมีรายละเอียดและแน่นหนา" } },
-      { id: "v-prong", icon: "prong-v", label: { en: "V prongs", th: "เตยตัว V" }, desc: { en: "Protects the points of pear, marquise and princess.", th: "หุ้มปกป้องมุมแหลม เหมาะกับทรงหยดน้ำ มาร์คีส์ และสี่เหลี่ยม" } },
+      // Only offered for a marquise centre stone.
+      { id: "v-prong", icon: "prong-v", when: (answers) => answers.shape === "marquise", label: { en: "V prongs", th: "เตยตัว V" }, desc: { en: "Cups both points of the marquise so they cannot chip.", th: "หุ้มปลายแหลมทั้งสองด้านของทรงมาร์คีส์ กันบิ่น" } },
       { id: "bezel", icon: "prong-bezel", label: { en: "Bezel (no prongs)", th: "ฝังหุ้ม (ไม่มีเตย)" }, desc: { en: "Metal wraps the edge: smooth, modern, snag-free.", th: "ขอบโลหะหุ้มรอบเม็ด เรียบ ทันสมัย ไม่เกี่ยวผ้า" } },
       UNSURE
     ]
@@ -170,9 +171,23 @@ export const RING_GUIDE_TYPE_STEP = {
   options: RING_GUIDE_TYPES
 };
 
+// Steps and options can depend on earlier answers through `when`.
 export function getRingGuideSteps(answers = {}) {
   const flow = FLOWS[answers.type] || [];
-  return [RING_GUIDE_TYPE_STEP, ...flow.filter((step) => !step.when || step.when(answers))];
+  return [RING_GUIDE_TYPE_STEP, ...flow.filter((step) => !step.when || step.when(answers))]
+    .map((step) => (step.options.some((option) => option.when)
+      ? { ...step, options: step.options.filter((option) => !option.when || option.when(answers)) }
+      : step));
+}
+
+// Drop answers whose option is no longer offered, e.g. V prongs after the
+// shape changes away from marquise, so that step is asked again.
+export function pruneRingGuideAnswers(answers = {}) {
+  const valid = { type: answers.type };
+  for (const step of getRingGuideSteps(answers)) {
+    if (step.id !== "type" && findRingGuideOption(step, answers[step.id])) valid[step.id] = answers[step.id];
+  }
+  return valid;
 }
 
 export function findRingGuideOption(step, optionId) {
@@ -197,6 +212,50 @@ export function getRingGuideCatalogueLink(answers = {}) {
   }
 
   return `/category/${collection}`;
+}
+
+// Which finder ring type a catalogue piece is. "rings" mixes both, so a piece
+// there counts as a solitaire when it has a centre-stone style or prong.
+function getProductRingType(collection, tags) {
+  if (collection === "engagement-ring") return "solitaire";
+  if (collection === "wedding-set") return "set";
+  if (collection === "wedding-bands" || collection === "mens-wedding-bands") return "band";
+  if (collection === "rings") return tags.style || tags.prong ? "solitaire" : "band";
+  return null;
+}
+
+// How much each matching answer counts. Shape and head style shape the look
+// most; the band setting is the defining choice for a wedding band.
+const MATCH_WEIGHTS = { shape: 4, style: 3, setting: 3, prong: 2, shank: 2, coverage: 1 };
+
+// The catalogue pieces closest to the answers: same ring type, ranked by the
+// weighted answers they share. Ties keep the catalogue's own order (newest
+// first). Unanswered and "unsure" steps add nothing, so with no preferences
+// the newest pieces of that type come back.
+export function rankRingGuideProducts(products = [], tagsBySlug = {}, answers = {}, limit = 4) {
+  const ranked = [];
+
+  products.forEach((product, index) => {
+    const tags = tagsBySlug[product.slug];
+    if (!tags || getProductRingType(product.collection, tags) !== answers.type) return;
+
+    let score = 0;
+    for (const [key, weight] of Object.entries(MATCH_WEIGHTS)) {
+      const answer = answers[key];
+      if (!answer || answer === "unsure") continue;
+      // A wedding set's band is tagged by its shoulders, so a pavé or plain
+      // band answer still recognises the set's own band.
+      const value = key === "setting" && !tags.setting ? tags.shank : tags[key];
+      if (value === answer) score += weight;
+    }
+
+    ranked.push({ product, score, index });
+  });
+
+  return ranked
+    .sort((left, right) => right.score - left.score || left.index - right.index)
+    .slice(0, limit)
+    .map((item) => item.product);
 }
 
 // Plain-text summary for the contact form and LINE, in the shopper's language
@@ -254,7 +313,9 @@ export const RING_GUIDE_TEXT = {
     progress: "Progress",
     bannerTitle: "Not sure which style is you?",
     bannerText: "Pick a diamond shape, prongs and setting step by step, and our atelier will help design it.",
-    bannerCta: "Help me choose"
+    bannerCta: "Help me choose",
+    matchesTitle: "Closest pieces in our collection",
+    matchesLead: "Chosen from your answers. Any of them can be adjusted to your brief."
   },
   th: {
     metaTitle: "ช่วยเลือกแบบแหวน | Maris Jewelry",
@@ -280,6 +341,8 @@ export const RING_GUIDE_TEXT = {
     progress: "ความคืบหน้า",
     bannerTitle: "ยังไม่แน่ใจว่าชอบแบบไหน?",
     bannerText: "เลือกทรงเพชร เตย และแนวฝังทีละขั้นแบบดูภาพ แล้วให้ทีมช่าง Maris ช่วยออกแบบให้",
-    bannerCta: "ให้เราช่วยเลือก"
+    bannerCta: "ให้เราช่วยเลือก",
+    matchesTitle: "แบบที่ใกล้เคียงในร้าน",
+    matchesLead: "เลือกจากคำตอบของคุณ ทุกแบบปรับรายละเอียดตามบรีฟได้"
   }
 };

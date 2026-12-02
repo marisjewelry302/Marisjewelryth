@@ -1,6 +1,8 @@
+import "../../assets/css/category.css";
 import RingGuide from "./RingGuide";
 import "../../assets/css/ring-guide.css";
 import { buildPageMetadata } from "../lib/seo";
+import { loadRingGuideProducts } from "./load-ring-guide-products";
 import { RING_GUIDE_TEXT } from "../lib/ring-guide";
 
 export const metadata = buildPageMetadata({
@@ -9,6 +11,10 @@ export const metadata = buildPageMetadata({
   path: "/ring-guide"
 });
 
-export default function RingGuidePage() {
-  return <RingGuide locale="en" />;
+// The suggested pieces follow the catalogue, refreshed like the category pages.
+export const revalidate = 60;
+
+export default async function RingGuidePage() {
+  const products = await loadRingGuideProducts();
+  return <RingGuide locale="en" products={products} />;
 }

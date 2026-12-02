@@ -489,3 +489,19 @@
     transition: none;
   }
 }
+
+/* Closest catalogue pieces under the result */
+.ring-guide__matches {
+  margin-top: clamp(32px, 5vw, 56px);
+  text-align: center;
+}
+
+.ring-guide__matches h2 {
+  margin: 0 0 6px;
+  color: var(--maris-teal);
+}
+
+.ring-guide__matches .products {
+  margin-top: 22px;
+  text-align: left;
+}

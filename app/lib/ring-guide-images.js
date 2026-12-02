@@ -8,5 +8,8 @@ export const RING_GUIDE_IMAGES = {
   "shape-oval": "/assets/images/ring-guide/shape-oval.webp",
   "shape-pear": "/assets/images/ring-guide/shape-pear.webp",
   "shape-princess": "/assets/images/ring-guide/shape-princess.webp",
-  "shape-round": "/assets/images/ring-guide/shape-round.webp"
+  "shape-round": "/assets/images/ring-guide/shape-round.webp",
+  "type-band": "/assets/images/ring-guide/type-band.webp",
+  "type-set": "/assets/images/ring-guide/type-set.webp",
+  "type-solitaire": "/assets/images/ring-guide/type-solitaire.webp"
 };

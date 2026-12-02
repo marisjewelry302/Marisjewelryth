@@ -1,10 +1,13 @@
 // Turns studio renders into the Ring Style Finder's option pictures.
 //
-//   node scripts/ring-guide-images.mjs "<folder of renders>" [...more folders]
+//   npm run ring-guide:images                  (reads the studio picture folder)
+//   node scripts/ring-guide-images.mjs "<folder>" [...more folders]
 //
-// A render is used when its file name (without extension) is an option icon
-// name from app/lib/ring-guide.js, e.g. "prong-four.png" or "set-channel.jpg".
-// The diamond-shape renders keep their studio names through SHAPE_ALIASES.
+// The studio keeps every finder picture under D:\Maris Jewelry\CAD Library\PIcture,
+// one subfolder per step (Diamond, Step1, ...); subfolders are read too. A
+// picture is used when its file name (without extension) is an option icon name
+// from app/lib/ring-guide.js, e.g. "prong-four.png", or a studio name listed in
+// ALIASES (the diamond renders, "Band.png" ...).
 // Each picture is trimmed to the jewellery, padded square on white, saved as a
 // 360px WebP in assets/images/ring-guide/, and listed in
 // app/lib/ring-guide-images.js. Options without a picture keep their line icon.
@@ -20,8 +23,13 @@ const manifestPath = path.join(root, "app/lib/ring-guide-images.js");
 const guideSource = fs.readFileSync(path.join(root, "app/lib/ring-guide.js"), "utf8");
 const iconNames = new Set([...guideSource.matchAll(/icon: "([a-z0-9-]+)"/g)].map((match) => match[1]));
 
+const DEFAULT_FOLDER = "D:/Maris Jewelry/CAD Library/PIcture";
+
 // Studio file name (lower case, no extension) -> icon name.
-const SHAPE_ALIASES = {
+const ALIASES = {
+  "band": "type-band",
+  "engagement ring": "type-solitaire",
+  "wedding set": "type-set",
   "round-diamond shapes 1ct": "shape-round",
   "oval-diamond shapes 1ct": "shape-oval",
   "pear-diamond shapes 1ct": "shape-pear",
@@ -44,10 +52,14 @@ const FALLBACKS = {
 };
 
 const SIZE = 360;
-const folders = process.argv.slice(2);
-if (!folders.length) {
-  console.error('Usage: node scripts/ring-guide-images.mjs "<folder of renders>" [...more folders]');
-  process.exit(1);
+const folders = process.argv.slice(2).length ? process.argv.slice(2) : [DEFAULT_FOLDER];
+
+function listPictures(folder) {
+  return fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(folder, entry.name);
+    if (entry.isDirectory()) return listPictures(full);
+    return /\.(png|jpe?g|webp|tiff?)$/i.test(entry.name) ? [full] : [];
+  });
 }
 
 async function convert(file, icon) {
@@ -82,15 +94,15 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const skipped = [];
 for (const folder of folders) {
-  for (const name of fs.readdirSync(folder)) {
-    if (!/\.(png|jpe?g|webp|tiff?)$/i.test(name)) continue;
+  for (const file of listPictures(folder)) {
+    const name = path.basename(file);
     const base = name.replace(/\.[^.]+$/, "").toLowerCase();
-    const icon = SHAPE_ALIASES[base] || base;
+    const icon = ALIASES[base] || base;
     if (!iconNames.has(icon)) {
       skipped.push(name);
       continue;
     }
-    await convert(path.join(folder, name), icon);
+    await convert(file, icon);
   }
 }
 
