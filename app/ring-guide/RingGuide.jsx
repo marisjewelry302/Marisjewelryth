@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { fill, localizePath } from "../lib/i18n";
@@ -11,8 +12,20 @@ import {
   getRingGuideCatalogueLink,
   getRingGuideSteps
 } from "../lib/ring-guide";
+import { RING_GUIDE_IMAGES } from "../lib/ring-guide-images";
 import { getSocialLink } from "../lib/social-links";
 import RingGuideIcon from "./RingGuideIcons";
+
+// Options use the studio's own renders where scripts/ring-guide-images.mjs has
+// made one, and the line icon otherwise. The label beside it names the option,
+// so the picture is decorative.
+function OptionArt({ option }) {
+  const image = RING_GUIDE_IMAGES[option.icon];
+  if (image) {
+    return <Image className="rg-photo" src={image} alt="" width={360} height={360} />;
+  }
+  return <RingGuideIcon name={option.icon} />;
+}
 
 export default function RingGuide({ locale = "en" }) {
   const lang = locale === "th" ? "th" : "en";
@@ -110,7 +123,7 @@ export default function RingGuide({ locale = "en" }) {
                       aria-pressed={selected}
                       onClick={() => choose(option.id)}
                     >
-                      <RingGuideIcon name={option.icon} />
+                      <OptionArt option={option} />
                       <span className="ring-guide__option-label">{option.label[lang]}</span>
                       <span className="ring-guide__option-desc">{option.desc[lang]}</span>
                     </button>
@@ -144,7 +157,7 @@ export default function RingGuide({ locale = "en" }) {
                 if (!option) return null;
                 return (
                   <li key={item.id}>
-                    <RingGuideIcon name={option.icon} />
+                    <OptionArt option={option} />
                     <div>
                       <span className="ring-guide__summary-step">{RING_GUIDE_STEP_NAMES[item.id][lang]}</span>
                       <strong>{option.label[lang]}</strong>

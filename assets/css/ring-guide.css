@@ -161,6 +161,20 @@
   overflow: visible;
 }
 
+/* Diamond renders sit on white; multiply drops the white into the card. */
+.rg-photo {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.ring-guide__summary .rg-photo {
+  width: 52px;
+  height: 52px;
+}
+
 .rg-icon .rg-stone,
 .rg-icon .rg-stone circle,
 .rg-icon .rg-stone polygon,
@@ -360,6 +374,11 @@
   .rg-icon {
     width: 60px;
     height: 60px;
+  }
+
+  .rg-photo {
+    width: 76px;
+    height: 76px;
   }
 
   .ring-guide__summary li {
