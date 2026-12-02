@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { RING_GUIDE_ENABLED } from "../lib/ring-guide-flag";
 import "../../assets/css/category.css";
 import RingGuide from "./RingGuide";
 import "../../assets/css/ring-guide.css";
@@ -15,6 +17,7 @@ export const metadata = buildPageMetadata({
 export const revalidate = 60;
 
 export default async function RingGuidePage() {
+  if (!RING_GUIDE_ENABLED) notFound();
   const products = await loadRingGuideProducts();
   return <RingGuide locale="en" products={products} />;
 }

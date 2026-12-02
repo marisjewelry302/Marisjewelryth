@@ -1,3 +1,4 @@
+import { RING_GUIDE_ENABLED } from "./lib/ring-guide-flag";
 import { COLLECTION_ORDER } from "./lib/collections";
 import { journalArticles } from "./lib/journal-data";
 import { readPublicCatalogueProducts } from "./lib/maris-database";
@@ -47,7 +48,7 @@ export default async function sitemap() {
     "wholesale",
     "newsletter",
     "request-quote",
-    "ring-guide",
+    ...(RING_GUIDE_ENABLED ? ["ring-guide"] : []),
     "journal"
   ];
 

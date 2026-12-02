@@ -2,6 +2,7 @@ import Link from "next/link";
 import { THAI_LOCALE, localizePath } from "../lib/i18n";
 import { RING_GUIDE_TEXT } from "../lib/ring-guide";
 import RingGuideIcon from "./RingGuideIcons";
+import { RING_GUIDE_ENABLED } from "../lib/ring-guide-flag";
 import "../../assets/css/ring-guide.css";
 
 // Collections whose shoppers are choosing a ring design, so the finder is offered
@@ -9,6 +10,7 @@ import "../../assets/css/ring-guide.css";
 export const RING_GUIDE_BANNER_COLLECTIONS = ["engagement-ring", "wedding-bands", "wedding-set"];
 
 export default function RingGuideBanner({ locale = "en", className = "" }) {
+  if (!RING_GUIDE_ENABLED) return null;
   const lang = locale === THAI_LOCALE ? "th" : "en";
   const t = RING_GUIDE_TEXT[lang];
 
