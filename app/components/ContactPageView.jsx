@@ -1,5 +1,6 @@
 import ContactMethodFields from "./ContactMethodFields";
 import LeadForm from "./LeadForm";
+import RingCustomizationFields from "./RingCustomizationFields";
 import { baseText } from "../lib/ui-text-base";
 import { THAI_LOCALE, localizePath } from "../lib/i18n";
 
@@ -24,6 +25,8 @@ const copy = {
     ],
     jumpToForm: "Send an inquiry ↓",
     formTitle: "Send an inquiry",
+    customTitle: "Send your ring design",
+    customLead: "Add your preferences, then tell the atelier how to reach you.",
     formLead: "Use the form below if you want a reply with product guidance, custom advice, or a business conversation starting point.",
     fullName: "Full name",
     emailField: "Email",
@@ -75,6 +78,8 @@ const copy = {
     ],
     jumpToForm: "ส่งข้อความสอบถาม ↓",
     formTitle: "ส่งข้อความสอบถาม",
+    customTitle: "ส่งแบบแหวนให้ทีมช่าง",
+    customLead: "เพิ่มรายละเอียดที่ต้องการ แล้วกรอกช่องทางให้ทีมช่างติดต่อกลับ",
     formLead: "ใช้แบบฟอร์มด้านล่างหากต้องการให้เราตอบกลับพร้อมคำแนะนำเรื่องสินค้า คำปรึกษางานสั่งทำ หรือจุดเริ่มต้นของการคุยเรื่องธุรกิจ",
     fullName: "ชื่อ-นามสกุล",
     emailField: "อีเมล",
@@ -110,7 +115,7 @@ const copy = {
   }
 };
 
-export default function ContactPageView({ locale = "en", defaultService, defaultMessage }) {
+export default function ContactPageView({ locale = "en", defaultService, defaultMessage, ringType }) {
   const c = copy[locale === THAI_LOCALE ? "th" : "en"];
   const link = (path) => localizePath(path, locale);
   const optional = baseText[locale === THAI_LOCALE ? "th" : "en"].lead.optional;
@@ -167,15 +172,17 @@ export default function ContactPageView({ locale = "en", defaultService, default
 
           <div className="inquiry-column">
             <section className="inquiry-card" id="inquiry-form">
-              <h2>{c.formTitle}</h2>
-              <p>{c.formLead}</p>
+              <h2>{ringType ? c.customTitle : c.formTitle}</h2>
+              <p>{ringType ? c.customLead : c.formLead}</p>
 
               <LeadForm
                 formName="maris-contact"
                 sourcePage="contact-us"
                 subject="Maris Website Contact Inquiry"
                 type="contact"
+                includeRingCustomization={Boolean(ringType)}
               >
+                {ringType && <RingCustomizationFields locale={locale} ringType={ringType} />}
                 <div className="inquiry-field-grid">
                   <label>
                     <span>{c.fullName}</span>
@@ -206,7 +213,7 @@ export default function ContactPageView({ locale = "en", defaultService, default
 
                 <label>
                   <span>{c.notes} {optional}</span>
-                  <textarea name="message" placeholder={c.notesPlaceholder} defaultValue={defaultMessage} rows={defaultMessage ? 8 : undefined} />
+                  <textarea name="message" maxLength={4000} placeholder={c.notesPlaceholder} defaultValue={defaultMessage} rows={defaultMessage ? 8 : undefined} />
                 </label>
 
                 <p className="inquiry-form-note">{c.formNote}</p>

@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 
+import { groupRingStoneFields } from "../lib/ring-customization";
 import { useLocale } from "../hooks/useLocale";
 import { trackEvent } from "../lib/track";
 import ContactSocialStrip from "./ContactSocialStrip";
@@ -50,7 +51,8 @@ export default function LeadForm({
   subject,
   type = "contact",
   resetOnSuccess = true,
-  requireSelectedPieces = false
+  requireSelectedPieces = false,
+  includeRingCustomization = false
 }) {
   const { t, href, locale } = useLocale();
   const copy = t.lead;
@@ -120,7 +122,8 @@ export default function LeadForm({
       return;
     }
 
-    const data = collectData(formData);
+    const fields = collectData(formData);
+    const data = includeRingCustomization ? groupRingStoneFields(fields) : fields;
     const nextSummary = buildSummary(type, data);
 
     setSending(true);

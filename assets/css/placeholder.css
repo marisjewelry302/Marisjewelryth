@@ -1462,6 +1462,91 @@ a {
   box-shadow: 0 0 0 3px rgba(0, 73, 58, 0.16);
 }
 
+
+.ring-customization {
+  display: grid;
+  gap: 14px;
+}
+
+.ring-customization h3,
+.ring-customization p {
+  margin: 0;
+}
+
+.ring-customization fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid rgba(0, 73, 58, 0.17);
+}
+
+.ring-customization legend,
+.ring-customization summary {
+  color: var(--maris-teal);
+  font-weight: 650;
+}
+
+.ring-customization legend {
+  padding: 0 5px;
+}
+
+.ring-customization__stone {
+  min-width: 0;
+  border: 1px solid rgba(0, 73, 58, 0.17);
+  background: rgba(255, 255, 255, 0.54);
+}
+
+.ring-customization__stone summary {
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.ring-customization__stone .inquiry-field-grid {
+  padding: 2px 12px 12px;
+}
+
+.ring-customization__more {
+  margin: 0 12px 12px;
+  border-top: 1px solid rgba(0, 73, 58, 0.17);
+}
+
+.ring-customization__more summary {
+  padding-inline: 0;
+}
+
+.ring-customization__more .inquiry-field-grid {
+  padding-inline: 0;
+}
+
+.ring-customization__action,
+.ring-customization__size-guide {
+  justify-self: start;
+  color: var(--maris-teal);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ring-customization__action {
+  min-height: 44px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ring-customization__stone .ring-customization__action {
+  margin-inline: 12px;
+}
+
+.ring-customization :is(summary, button, a):focus-visible {
+  outline: 2px solid var(--maris-teal);
+  outline-offset: 2px;
+}
+
 .inquiry-form-note {
   font-size: 13px;
   line-height: 1.75;

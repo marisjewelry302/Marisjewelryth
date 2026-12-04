@@ -180,7 +180,7 @@ export default function RingGuide({ locale = "en", products = [] }) {
             <div className="ring-guide__actions">
               <Link
                 className="ring-guide__cta"
-                href={link(`/contact-us?service=${encodeURIComponent("Custom Design")}&brief=${encodeURIComponent(summary)}#inquiry-form`)}
+                href={link(`/contact-us?service=${encodeURIComponent("Custom Design")}&ring=${encodeURIComponent(answers.type)}&brief=${encodeURIComponent(summary)}#inquiry-form`)}
               >
                 {t.send}
               </Link>
