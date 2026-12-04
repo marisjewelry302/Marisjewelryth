@@ -185,7 +185,8 @@ function createWriteClient() {
 
   return {
     writes,
-    from() {
+    from(table) {
+      if (table === "settings") return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) };
       return {
         insert(payload) {
           writes.push(["insert", payload]);

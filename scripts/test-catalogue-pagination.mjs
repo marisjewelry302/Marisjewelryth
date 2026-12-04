@@ -29,6 +29,10 @@ function createClient() {
   return {
     calls,
     from(tableName) {
+      if (tableName === "settings") {
+        const query = { like: () => query, order: () => query, range: async () => ({ data: [] }) };
+        return { select: () => query };
+      }
       assert.equal(tableName, "products");
 
       return {

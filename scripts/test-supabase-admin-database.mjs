@@ -117,9 +117,21 @@ assert.deepEqual(liveStatus.tables.find((table) => table.name === "orders"), {
   error: "permission denied"
 });
 
+function emptyFinderSettings() {
+  const query = {
+    like: () => query,
+    order: () => query,
+    range: async () => ({ data: [] }),
+    eq: () => query,
+    maybeSingle: async () => ({ data: null })
+  };
+  return { select: () => query };
+}
+
 const catalogueCalls = [];
 const catalogueClient = {
   from(tableName) {
+    if (tableName === "settings") return emptyFinderSettings();
     catalogueCalls.push(["from", tableName]);
 
     return {
@@ -287,6 +299,7 @@ assert.deepEqual(missingCatalogue.products, []);
 const publicCatalogueCalls = [];
 const publicCatalogueClient = {
   from(tableName) {
+    if (tableName === "settings") return emptyFinderSettings();
     publicCatalogueCalls.push(["from", tableName]);
 
     return {
@@ -519,6 +532,7 @@ function createProductMutationClient() {
   return {
     state,
     from(tableName) {
+      if (tableName === "settings") return emptyFinderSettings();
       if (tableName === "products") {
         return {
           insert(payload) {

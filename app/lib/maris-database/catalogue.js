@@ -8,7 +8,12 @@ import {
   parsePublicProductCode,
   toPublicProductSlug
 } from "../product-display.js";
-import { getProductStyleFinder, getProductStyleFinderEvidence, normalizeProductStyleFinder } from "../product-style-finder.js";
+import { getProductStyleFinder, getProductStyleFinderEvidence } from "../product-style-finder.js";
+import {
+  readStoredProductStyleFinder,
+  saveStoredProductStyleFinder,
+  STYLE_FINDER_SETTING_PREFIX
+} from "./product-style-finder-store.js";
 import { normalizeGemReport, toPublicGemReport } from "../gem-report.js";
 import { normalizeVideoPosition } from "../product-media.js";
 import { getProductImageMetal, getProductImageView, groupProductImagesByMetal } from "../product-display.js";
@@ -32,7 +37,6 @@ const ADMIN_CATALOGUE_SELECT = `
   stone_type,
   carat_weight,
   stone_shape,
-  style_finder:metadata->styleFinder,
   gem_report,
   status,
   base_price,
@@ -77,7 +81,6 @@ const PUBLIC_CATALOGUE_SELECT = `
   stone_type,
   carat_weight,
   stone_shape,
-  style_finder:metadata->styleFinder,
   status,
   base_price,
   cover_image_url,
@@ -337,7 +340,7 @@ function normalizeProductMedia(row, images) {
   };
 }
 
-function normalizeProduct(row) {
+function normalizeProduct(row, storedStyleFinder) {
   const variants = Array.isArray(row.product_variants)
     ? row.product_variants.map(normalizeVariant)
     : [];
@@ -351,7 +354,7 @@ function normalizeProduct(row) {
   const product = { ...row, specs, gemReport, images };
 
   return {
-    styleFinder: getProductStyleFinder(product, row.style_finder),
+    styleFinder: getProductStyleFinder(product, storedStyleFinder),
     styleFinderEvidence: getProductStyleFinderEvidence(product),
     id: row.id,
     sku: row.sku || "",
@@ -421,7 +424,6 @@ function normalizePublicProduct(row) {
     collectionName: cleanOptionalText(row.collection_name) || "",
     description: cleanOptionalText(row.description) || "",
     specs,
-    styleFinder: getProductStyleFinder({ ...row, specs }, row.style_finder),
     gemReport: toPublicGemReport(row.gem_report),
     status: row.status || "active",
     basePrice: row.base_price === null || row.base_price === undefined ? null : Number(row.base_price),
@@ -457,6 +459,18 @@ async function readCataloguePages(buildQuery, limit) {
   }
 }
 
+async function readStyleFinderByProductId(supabase, products) {
+  if (!products.length) return new Map();
+
+  const { data, error } = await readCataloguePages(() => supabase.from("settings")
+    .select("key, value")
+    .like("key", STYLE_FINDER_SETTING_PREFIX + "%")
+    .order("key"), null);
+  if (error) throw new Error(error.message || "Ring Style Finder catalogue attributes could not be loaded.");
+
+  return new Map(data.map(({ key, value }) => [key.slice(STYLE_FINDER_SETTING_PREFIX.length), value]));
+}
+
 export async function readAdminCatalogueProducts({ env = process.env, client, limit = null } = {}) {
   const config = getSupabaseAdminConfig(env);
 
@@ -484,11 +498,13 @@ export async function readAdminCatalogueProducts({ env = process.env, client, li
     throw new Error(error.message || "Supabase catalogue products could not be loaded.");
   }
 
+  const rows = Array.isArray(data) ? data : [];
+  const styleFinder = await readStyleFinderByProductId(supabase, rows);
   return {
     isConfigured: true,
     projectRef: config.projectRef,
     missingEnv: [],
-    products: Array.isArray(data) ? data.map(normalizeProduct) : [],
+    products: rows.map((row) => normalizeProduct(row, styleFinder.get(row.id))),
     checkedAt: new Date().toISOString()
   };
 }
@@ -515,7 +531,7 @@ export async function readAdminCatalogueProduct(productId, { env = process.env, 
     throw new Error(error.message || "Product could not be loaded.");
   }
 
-  return data ? normalizeProduct(data) : null;
+  return data ? normalizeProduct(data, await readStoredProductStyleFinder(supabase, productId)) : null;
 }
 
 export async function readPublicCatalogueProducts({ env = process.env, client, limit = null } = {}) {
@@ -548,6 +564,10 @@ export async function readPublicCatalogueProducts({ env = process.env, client, l
   }
 
   const products = Array.isArray(data) ? data.map(normalizePublicProduct) : [];
+  const styleFinder = await readStyleFinderByProductId(supabase, products);
+  for (const product of products) {
+    product.styleFinder = getProductStyleFinder(product, styleFinder.get(product.id));
+  }
 
   return {
     source: "supabase",
@@ -939,9 +959,6 @@ export async function createAdminProduct(product, { env = process.env, client } 
     description: cleanOptionalText(product.description),
     ...buildProductSpecsPayload(product),
     ...buildGemReportPayload(product),
-    metadata: product.styleFinder === undefined ? undefined : {
-      styleFinder: normalizeProductStyleFinder(product.styleFinder)
-    },
     base_price: parseMoneyAmount(product.price) ?? null,
     compare_at_price: parseMoneyAmount(product.compareAtPrice) ?? null,
     ready_to_ship: product.readyToShip === true,
@@ -981,7 +998,10 @@ export async function createAdminProduct(product, { env = process.env, client } 
     }
   }
 
-  return normalizeProduct(data);
+  const styleFinder = product.styleFinder === undefined
+    ? undefined
+    : await saveStoredProductStyleFinder(supabase, data.id, product.styleFinder);
+  return normalizeProduct(data, styleFinder);
 }
 
 export async function updateAdminProduct(productId, updates, { env = process.env, client } = {}) {
@@ -1049,38 +1069,20 @@ export async function updateAdminProduct(productId, updates, { env = process.env
     Object.entries(payload).filter(([, value]) => value !== undefined)
   );
 
-  let metadataVersion;
-  if (updates.styleFinder !== undefined) {
-    const { data: current, error } = await supabase.from("products")
-      .select("metadata, updated_at")
-      .eq("id", productId)
-      .single();
-    if (error) throw toProductWriteError(error, "Product could not be loaded.", cleanedPayload.sku);
-
-    metadataVersion = current.updated_at;
-    cleanedPayload.metadata = {
-      ...current.metadata,
-      styleFinder: normalizeProductStyleFinder(updates.styleFinder)
-    };
-  }
-
-  let update = supabase.from("products").update(cleanedPayload).eq("id", productId);
-  if (metadataVersion !== undefined) {
-    // Prevent this merge from overwriting metadata saved by another request.
-    update = update.eq("updated_at", metadataVersion);
-  }
-  const { data, error } = await update.select(ADMIN_CATALOGUE_SELECT).single();
-  if (metadataVersion !== undefined && error?.code === "PGRST116") {
-    const conflict = new Error("Product attributes changed while saving. Reopen the product and try again.");
-    conflict.status = 409;
-    throw conflict;
-  }
+  const { data, error } = await supabase.from("products")
+    .update(cleanedPayload)
+    .eq("id", productId)
+    .select(ADMIN_CATALOGUE_SELECT)
+    .single();
 
   if (error) {
     throw toProductWriteError(error, "Product could not be updated.", cleanedPayload.sku);
   }
 
-  return normalizeProduct(data);
+  const styleFinder = updates.styleFinder === undefined
+    ? await readStoredProductStyleFinder(supabase, productId)
+    : await saveStoredProductStyleFinder(supabase, productId, updates.styleFinder);
+  return normalizeProduct(data, styleFinder);
 }
 
 export async function deleteAdminProduct(productId, { env = process.env, client } = {}) {

@@ -34,60 +34,47 @@ for (const type of ["solitaire", "band", "set"]) {
 
 const env = { SUPABASE_URL: "https://maris-test.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "fixture-service-role" };
 const row = { id: "p1", sku: "SR 0107 WB", name: "Band", collection: "wedding-bands", updated_at: "2026-12-01T10:00:00Z" };
-function productClient({ conflict = false } = {}) {
-  const existingMetadata = { existingKey: { retain: true } };
-  const filters = [];
+function productClient() {
+  const saved = new Map();
   const response = (payload) => ({
-    eq(key, value) {
-      filters.push([key, value]);
-      return this;
-    },
+    eq: () => response(payload),
     select(columns) {
-      assert.match(columns, /style_finder:metadata->styleFinder/);
+      assert.doesNotMatch(columns, /metadata/);
       return this;
     },
-    single: async () => conflict
-      ? { data: null, error: { code: "PGRST116" } }
-      : { data: { ...row, style_finder: payload.metadata?.styleFinder }, error: null }
+    single: async () => ({ data: { ...row, ...payload } })
   });
   return {
-    filters,
-    existingMetadata,
+    saved,
     from(table) {
-      assert.equal(table, "products");
-      return {
-        insert: response,
-        update(payload) {
-          assert.deepEqual(payload.metadata.existingKey, existingMetadata.existingKey);
-          return response(payload);
+      if (table === "settings") return {
+        async upsert({ key, value }, { onConflict }) {
+          assert.equal(onConflict, "key");
+          saved.set(key, value);
+          return { error: null };
         },
-        select(columns) {
-          assert.equal(columns, "metadata, updated_at");
-          return { eq: () => ({ single: async () => ({ data: { metadata: existingMetadata, updated_at: row.updated_at } }) }) };
-        }
+        select: () => ({ eq: (_, key) => ({ maybeSingle: async () => ({ data: { value: saved.get(key) } }) }) })
       };
+      assert.equal(table, "products");
+      return { insert: response, update: response };
     }
   };
 }
 
+const client = productClient();
 const created = await createAdminProduct({
   sku: row.sku, name: row.name, collection: row.collection,
   styleFinder: { bandShape: "round", setting: "channel", metals: ["white-gold", "unknown"], hidden: "ignore" }
-}, { env, client: productClient() });
+}, { env, client });
 assert.deepEqual(created.styleFinder, { bandShape: "round", setting: "channel", metals: ["white-gold"] });
-
-const updateClient = productClient();
-const updated = await updateAdminProduct(row.id, { styleFinder: { bandShape: "oval", reviewed: true } }, { env, client: updateClient });
+assert.deepEqual(client.saved.get("ring-style-finder:p1"), created.styleFinder);
+const updated = await updateAdminProduct(row.id, { styleFinder: { bandShape: "oval", reviewed: true } }, { env, client });
 assert.deepEqual(updated.styleFinder, { bandShape: "oval", reviewed: true });
-assert.deepEqual(updateClient.filters.at(-1), ["updated_at", row.updated_at]);
-await assert.rejects(
-  updateAdminProduct(row.id, { styleFinder: {} }, { env, client: productClient({ conflict: true }) }),
-  { status: 409 }
-);
+assert.deepEqual((await updateAdminProduct(row.id, { name: "Renamed" }, { env, client })).styleFinder, updated.styleFinder);
 
 const ranked = rankRingGuideProducts([
   { ...created, sku: "Other", styleFinder: { bandShape: "round" } }, updated
 ], { [updated.slug]: { shape: "round" } }, { type: "band", shape: "oval" });
 assert.equal(ranked[0], updated, "The Finder ranks using the saved band shape");
 assert.equal(rankRingGuideProducts([{ ...updated, styleFinder: {} }], { [updated.slug]: { shape: "oval" } }, { type: "band" }).length, 0);
-console.log("Finder defaults, role separation, saved data, write conflict and ranking passed.");
+console.log("Finder defaults, role separation, saved data and ranking passed.");
