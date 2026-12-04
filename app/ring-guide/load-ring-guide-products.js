@@ -1,5 +1,5 @@
 import { readPublicCatalogueProducts } from "../lib/maris-database.js";
-import { RING_GUIDE_PRODUCT_TAGS } from "../lib/ring-guide-products";
+import { hasRingGuideProductAttributes } from "../lib/ring-guide.js";
 
 // The rings the finder can suggest: active pieces that have tags, trimmed to
 // what ProductCard reads so the page does not ship every gallery and report.
@@ -8,7 +8,7 @@ export async function loadRingGuideProducts() {
     const { products } = await readPublicCatalogueProducts();
 
     return products
-      .filter((product) => RING_GUIDE_PRODUCT_TAGS[product.slug])
+      .filter((product) => hasRingGuideProductAttributes(product))
       .map((product) => ({
         id: product.id,
         sku: product.sku,
@@ -22,6 +22,7 @@ export async function loadRingGuideProducts() {
         primaryImageUrl: product.primaryImageUrl,
         hoverImageUrl: product.hoverImageUrl,
         specs: product.specs,
+        styleFinder: product.styleFinder,
         images: (product.images || []).map((image) => ({ altText: image?.altText }))
       }));
   } catch {

@@ -2279,3 +2279,58 @@ td strong {
 .admin-people-table .admin-people-muted {
   color: var(--maris-muted);
 }
+
+.admin-style-finder {
+  margin: 12px 0 16px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #d6d8d3;
+  border-radius: 8px;
+}
+
+.admin-style-finder > legend {
+  padding-inline: 6px;
+  font-weight: 700;
+}
+
+.admin-style-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  align-items: start;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.admin-style-option-group {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 8px 0 0;
+  border: 0;
+  min-width: 0;
+}
+
+.admin-style-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.admin-style-finder .admin-style-options label,
+.admin-style-finder .admin-style-reviewed {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+}
+
+.admin-style-finder input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  accent-color: #174d40;
+}
+
+.admin-style-evidence {
+  font-size: .85rem;
+  margin-block: 8px 0;
+  overflow-wrap: anywhere;
+}

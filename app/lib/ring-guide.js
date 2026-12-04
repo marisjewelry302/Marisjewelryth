@@ -149,6 +149,10 @@ const STEPS = {
   }
 };
 
+export function getRingGuideAttributeOptions(key) {
+  return (STEPS[key]?.options || []).filter(({ id }) => id !== "unsure");
+}
+
 const isPlainBand = (answers) => answers.setting === "plain";
 
 // Each ring type asks only the questions that matter for it. `when` skips a
@@ -220,13 +224,19 @@ function getProductRingType(collection, tags) {
   if (collection === "engagement-ring") return "solitaire";
   if (collection === "wedding-set") return "set";
   if (collection === "wedding-bands" || collection === "mens-wedding-bands") return "band";
-  if (collection === "rings") return tags.style || tags.prong ? "solitaire" : "band";
+  if (collection === "rings") return tags.style || tags.prong || tags.centerShape || tags.outlineShape ? "solitaire" : "band";
   return null;
 }
 
 // How much each matching answer counts. Shape and head style shape the look
 // most; the band setting is the defining choice for a wedding band.
-const MATCH_WEIGHTS = { shape: 4, style: 3, setting: 3, prong: 2, shank: 2, coverage: 1 };
+const MATCH_WEIGHTS = { shape: 4, style: 3, setting: 3, prong: 2, shank: 2, coverage: 1, metal: 2 };
+
+export function hasRingGuideProductAttributes(product, tags = product.styleFinder) {
+  return Boolean(tags && getProductRingType(product.collection, tags) &&
+    [tags.centerShape, tags.outlineShape, tags.bandShape, tags.shape, tags.style,
+      tags.prong, tags.shank, tags.setting, tags.coverage, tags.metals?.length].some(Boolean));
+}
 
 // The catalogue pieces closest to the answers: same ring type, ranked by the
 // weighted answers they share. Ties keep the catalogue's own order (newest
@@ -236,17 +246,20 @@ export function rankRingGuideProducts(products = [], tagsBySlug = {}, answers = 
   const ranked = [];
 
   products.forEach((product, index) => {
-    const tags = tagsBySlug[product.slug];
-    if (!tags || getProductRingType(product.collection, tags) !== answers.type) return;
+    const tags = product.styleFinder ?? tagsBySlug[product.slug];
+    if (!hasRingGuideProductAttributes(product, tags) || getProductRingType(product.collection, tags) !== answers.type) return;
 
     let score = 0;
+    const shape = answers.type === "band" ? tags.bandShape : tags.outlineShape || tags.centerShape;
     for (const [key, weight] of Object.entries(MATCH_WEIGHTS)) {
       const answer = answers[key];
       if (!answer || answer === "unsure") continue;
       // A wedding set's band is tagged by its shoulders, so a pavé or plain
       // band answer still recognises the set's own band.
-      const value = key === "setting" && !tags.setting ? tags.shank : tags[key];
-      if (value === answer) score += weight;
+      const value = key === "shape" ? shape || tags.shape
+        : key === "setting" && !tags.setting ? tags.shank : tags[key];
+      const matches = key === "metal" ? tags.metals?.includes(answer) : value === answer;
+      if (matches) score += weight;
     }
 
     ranked.push({ product, score, index });

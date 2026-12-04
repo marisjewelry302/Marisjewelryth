@@ -4,6 +4,7 @@
   const t = window.marisAdminT || ((key) => key);
   const tp = window.marisAdminT?.plural || ((key) => key);
   const adminLocale = window.MARIS_ADMIN_I18N?.locale || "en-GB";
+  const styleFinderFields = JSON.parse(document.querySelector("[data-style-finder-fields]")?.dataset.styleFinderFields || "[]");
   const fallbackCollectionMeta = {
     // The English titles are stored data (a product's category); they are not
     // shown directly. getCollectionLabel() shows the translated name.
@@ -938,6 +939,81 @@
 
     return [base || fallbackName, metal, view].filter(Boolean).join(" ");
   }
+
+  function renderStyleFinderFields({ modal = false } = {}) {
+    const inputClass = modal ? ' class="modal-input"' : "";
+    const selectClass = modal ? ' class="modal-select"' : "";
+    const renderSelect = (key, options) => '<select' + selectClass + ' data-style-finder-field="' + key + '">' +
+      [["", t("finder.unspecified")], ...options].map(([value, label]) => (
+        '<option value="' + escapeHtml(value) + '">' + escapeHtml(label) + '</option>'
+      )).join("") + '</select>';
+    const fields = styleFinderFields.map(({ key, options, multiple }) => {
+      const translationKey = "finder." + key;
+      const name = escapeHtml(t(translationKey));
+      if (multiple) {
+        const choices = options.map(([value, label]) => (
+          '<label><input type="checkbox" data-style-finder-field="' + key + '" value="' + escapeHtml(value) + '"> ' +
+          escapeHtml(label) + '</label>'
+        )).join("");
+        return '<fieldset class="admin-style-option-group"><legend>' + name + '</legend>' +
+          '<div class="admin-style-options">' + choices + '</div></fieldset>';
+      }
+      return '<label' + (modal ? ' class="modal-label"' : "") + '>' + name + renderSelect(key, options) + '</label>';
+    }).join("");
+
+    return '<fieldset class="admin-style-finder"><legend>Ring Style Finder</legend>' +
+      '<p class="admin-note">' + escapeHtml(t("finder.hint")) + '</p>' +
+      (modal ? '<p class="admin-style-evidence" data-style-finder-evidence></p>' : "") +
+      '<div class="admin-style-grid">' + fields +
+      '<label' + (modal ? ' class="modal-label"' : "") + '>' + escapeHtml(t("finder.centerCarat")) +
+      '<input' + inputClass + ' type="number" min="0.0001" max="1000" step="0.0001" placeholder="0.50" data-style-finder-field="centerCarat"></label>' +
+      '<label' + (modal ? ' class="modal-label"' : "") + '>' + escapeHtml(t("finder.keywords")) +
+      '<input' + inputClass + ' type="text" maxlength="240" data-style-finder-field="keywords"></label>' +
+      '<label class="admin-style-reviewed"><input type="checkbox" data-style-finder-field="reviewed"> ' +
+      escapeHtml(t("finder.reviewed")) + '</label></div></fieldset>';
+  }
+
+  function readStyleFinderFields(container) {
+    const result = {};
+    container.querySelectorAll("[data-style-finder-field]").forEach((control) => {
+      const key = control.dataset.styleFinderField;
+      if (key === "reviewed") {
+        if (control.checked) result.reviewed = true;
+      } else if (control.type === "checkbox") {
+        if (control.checked) (result[key] ??= []).push(control.value);
+      } else if (control.value.trim()) {
+        result[key] = control.value.trim();
+      }
+    });
+    return result;
+  }
+
+  function renderStyleFinderProduct(container, product) {
+    container.querySelectorAll("[data-style-finder-field]").forEach((control) => {
+      const key = control.dataset.styleFinderField;
+      const value = product.styleFinder?.[key];
+      if (control.type === "checkbox") {
+        control.checked = key === "reviewed" ? value === true : Array.isArray(value) && value.includes(control.value);
+      } else {
+        control.value = value ?? "";
+      }
+    });
+    container.dataset.initialStyleFinder = JSON.stringify(readStyleFinderFields(container));
+
+    const { listedShape, sampleWeight, photoShape, photoMetals = [], reportShapes = [] } = product.styleFinderEvidence || {};
+    const label = (field, id) => styleFinderFields.find(({ key }) => key === field)?.options.find(([key]) => key === id)?.[1] || id;
+    const lines = [
+      listedShape && t("finder.listedShape", { value: listedShape }),
+      sampleWeight && t("finder.sampleWeight", { value: sampleWeight }),
+      photoShape && t("finder.photoShape", { value: label("centerShape", photoShape) }),
+      photoMetals.length && t("finder.photoMetals", { value: photoMetals.map((id) => label("metals", id)).join(", ") }),
+      reportShapes.length && t("finder.reportShapes", { value: reportShapes.join(", ") })
+    ].filter(Boolean);
+    const evidence = container.querySelector("[data-style-finder-evidence]");
+    evidence.textContent = lines.join(" · ");
+    evidence.hidden = !lines.length;
+  }
+
 
   function renderImageTagOptions(labels, selected, emptyLabel) {
     return [["", emptyLabel], ...labels.map((label) => [label, IMAGE_METAL_CODES[label] ? displayImageMetal(label) : displayImageView(label)])]
@@ -3450,6 +3526,8 @@
           </label>
         </div>
 
+        ${renderStyleFinderFields({ modal: true })}
+
         <hr class="modal-divider">
         <span class="modal-kicker">${escapeHtml(t("modal.step1"))}<span class="modal-saves-now">${escapeHtml(t("modal.savesImmediately"))}</span></span>
         <p class="modal-gallery-hint" style="margin-top:6px">${escapeHtml(t("modal.step1Hint"))}</p>
@@ -3653,6 +3731,7 @@
       document.getElementById(modalId).value = product.specs?.[key] || "";
     });
     modalGemReport.reset(product.gemReport || null);
+    renderStyleFinderProduct(modal, product);
 
     // Title
     title.textContent = t("modal.titleWithSku", { sku: getProductSku(product) });
@@ -3713,6 +3792,9 @@
     const modal = document.getElementById("maris-edit-modal");
     const productId = modal?.dataset.productId;
     if (!productId || !ensureAdminCan("catalogue:write")) return;
+    if (!modal.querySelector('[data-style-finder-field="centerCarat"]').reportValidity()) return;
+    const styleFinder = readStyleFinderFields(modal);
+    const styleFinderChanged = JSON.stringify(styleFinder) !== modal.dataset.initialStyleFinder;
 
     const saveBtn = document.getElementById("modal-save-btn");
     saveBtn.disabled = true;
@@ -3775,6 +3857,7 @@
           description,
           specs,
           gemReport: modalGemReport.getPayload(),
+          ...(styleFinderChanged ? { styleFinder } : {}),
           metadata
         })
       });
@@ -4979,6 +5062,9 @@
     syncRingTypeFieldVisibility(elements.productForm);
   }
 
+  const styleFinderCreate = elements.productForm?.querySelector("[data-style-finder-create]");
+  if (styleFinderCreate) styleFinderCreate.innerHTML = renderStyleFinderFields();
+
   const productFormGemReportInput = elements.productForm?.querySelector("[data-gem-report-file]");
   const productFormGemReportPreview = elements.productForm?.querySelector("[data-gem-report-preview]");
   const productFormGemReport = productFormGemReportInput && productFormGemReportPreview
@@ -5122,6 +5208,7 @@
       return;
     }
 
+    const styleFinder = readStyleFinderFields(form);
     const product = {
       sku,
       name,
@@ -5138,6 +5225,7 @@
         String(formData.get(key) || "").trim()
       ])),
       gemReport: productFormGemReport?.getPayload(),
+      styleFinder: Object.keys(styleFinder).length ? styleFinder : undefined,
       metadata: buildProductMetadata(null, collectionName),
       createdAt: new Date().toISOString()
     };

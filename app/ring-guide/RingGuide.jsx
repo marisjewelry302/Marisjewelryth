@@ -14,7 +14,6 @@ import {
   pruneRingGuideAnswers,
   rankRingGuideProducts
 } from "../lib/ring-guide";
-import { RING_GUIDE_PRODUCT_TAGS } from "../lib/ring-guide-products";
 import { RING_GUIDE_IMAGES } from "../lib/ring-guide-images";
 import { getSocialLink } from "../lib/social-links";
 import RingGuideIcon from "./RingGuideIcons";
@@ -81,7 +80,7 @@ export default function RingGuide({ locale = "en", products = [] }) {
   }
 
   const summary = isResult ? buildRingGuideSummary(answers, lang) : "";
-  const matches = isResult ? rankRingGuideProducts(products, RING_GUIDE_PRODUCT_TAGS, answers) : [];
+  const matches = isResult ? rankRingGuideProducts(products, undefined, answers) : [];
   const line = getSocialLink("line");
 
   async function copySummary() {

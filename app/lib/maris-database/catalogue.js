@@ -8,6 +8,7 @@ import {
   parsePublicProductCode,
   toPublicProductSlug
 } from "../product-display.js";
+import { getProductStyleFinder, getProductStyleFinderEvidence, normalizeProductStyleFinder } from "../product-style-finder.js";
 import { normalizeGemReport, toPublicGemReport } from "../gem-report.js";
 import { normalizeVideoPosition } from "../product-media.js";
 import { getProductImageMetal, getProductImageView, groupProductImagesByMetal } from "../product-display.js";
@@ -31,6 +32,7 @@ const ADMIN_CATALOGUE_SELECT = `
   stone_type,
   carat_weight,
   stone_shape,
+  style_finder:metadata->styleFinder,
   gem_report,
   status,
   base_price,
@@ -75,6 +77,7 @@ const PUBLIC_CATALOGUE_SELECT = `
   stone_type,
   carat_weight,
   stone_shape,
+  style_finder:metadata->styleFinder,
   status,
   base_price,
   cover_image_url,
@@ -343,8 +346,13 @@ function normalizeProduct(row) {
     : [];
   const media = normalizeProductMedia(row, images);
   const collectionName = cleanOptionalText(row.collection_name) || "";
+  const specs = normalizeProductSpecs(row);
+  const gemReport = normalizeGemReport(row.gem_report);
+  const product = { ...row, specs, gemReport, images };
 
   return {
+    styleFinder: getProductStyleFinder(product, row.style_finder),
+    styleFinderEvidence: getProductStyleFinderEvidence(product),
     id: row.id,
     sku: row.sku || "",
     slug: row.slug || "",
@@ -353,8 +361,8 @@ function normalizeProduct(row) {
     collection: row.collection || "",
     collectionName,
     description: cleanOptionalText(row.description) || "",
-    specs: normalizeProductSpecs(row),
-    gemReport: normalizeGemReport(row.gem_report),
+    specs,
+    gemReport,
     status: row.status || "draft",
     basePrice: row.base_price === null || row.base_price === undefined ? null : Number(row.base_price),
     compareAtPrice: row.compare_at_price === null || row.compare_at_price === undefined ? null : Number(row.compare_at_price),
@@ -401,6 +409,7 @@ function normalizePublicProduct(row) {
     ? row.product_images.map(normalizePublicImage).sort(sortImages)
     : [];
   const media = normalizeProductMedia(row, images);
+  const specs = normalizeProductSpecs(row);
 
   return {
     id: row.id,
@@ -411,7 +420,8 @@ function normalizePublicProduct(row) {
     collection: row.collection || "",
     collectionName: cleanOptionalText(row.collection_name) || "",
     description: cleanOptionalText(row.description) || "",
-    specs: normalizeProductSpecs(row),
+    specs,
+    styleFinder: getProductStyleFinder({ ...row, specs }, row.style_finder),
     gemReport: toPublicGemReport(row.gem_report),
     status: row.status || "active",
     basePrice: row.base_price === null || row.base_price === undefined ? null : Number(row.base_price),
@@ -929,6 +939,9 @@ export async function createAdminProduct(product, { env = process.env, client } 
     description: cleanOptionalText(product.description),
     ...buildProductSpecsPayload(product),
     ...buildGemReportPayload(product),
+    metadata: product.styleFinder === undefined ? undefined : {
+      styleFinder: normalizeProductStyleFinder(product.styleFinder)
+    },
     base_price: parseMoneyAmount(product.price) ?? null,
     compare_at_price: parseMoneyAmount(product.compareAtPrice) ?? null,
     ready_to_ship: product.readyToShip === true,
@@ -1036,12 +1049,32 @@ export async function updateAdminProduct(productId, updates, { env = process.env
     Object.entries(payload).filter(([, value]) => value !== undefined)
   );
 
-  const { data, error } = await supabase
-    .from("products")
-    .update(cleanedPayload)
-    .eq("id", productId)
-    .select(ADMIN_CATALOGUE_SELECT)
-    .single();
+  let metadataVersion;
+  if (updates.styleFinder !== undefined) {
+    const { data: current, error } = await supabase.from("products")
+      .select("metadata, updated_at")
+      .eq("id", productId)
+      .single();
+    if (error) throw toProductWriteError(error, "Product could not be loaded.", cleanedPayload.sku);
+
+    metadataVersion = current.updated_at;
+    cleanedPayload.metadata = {
+      ...current.metadata,
+      styleFinder: normalizeProductStyleFinder(updates.styleFinder)
+    };
+  }
+
+  let update = supabase.from("products").update(cleanedPayload).eq("id", productId);
+  if (metadataVersion !== undefined) {
+    // Prevent this merge from overwriting metadata saved by another request.
+    update = update.eq("updated_at", metadataVersion);
+  }
+  const { data, error } = await update.select(ADMIN_CATALOGUE_SELECT).single();
+  if (metadataVersion !== undefined && error?.code === "PGRST116") {
+    const conflict = new Error("Product attributes changed while saving. Reopen the product and try again.");
+    conflict.status = 409;
+    throw conflict;
+  }
 
   if (error) {
     throw toProductWriteError(error, "Product could not be updated.", cleanedPayload.sku);

@@ -10,6 +10,7 @@ import {
 } from "../lib/admin-authorization";
 import { buildAdminScriptSrc } from "../lib/admin-script-src";
 import { createAdminT } from "../lib/admin-i18n";
+import { getProductStyleFinderFields } from "../lib/product-style-finder.js";
 import { readAdminLang } from "../lib/admin-lang";
 import Script from "next/script";
 import AdminBodyClass from "./AdminBodyClass";
@@ -116,6 +117,7 @@ export default async function AdminPage() {
         className="admin-page-shell"
         lang={lang}
         data-admin-lang={lang}
+        data-style-finder-fields={JSON.stringify(getProductStyleFinderFields(lang))}
         data-admin-role={adminUser.role || ""}
         data-admin-role-label={adminRoleLabel}
         data-admin-permissions={adminPermissions}
@@ -380,6 +382,7 @@ export default async function AdminPage() {
                   {t("spec.stoneShape")}
                   <input name="stoneShape" type="text" placeholder="Round Brilliant" />
                 </label>
+                <div className="admin-span-2" data-style-finder-create />
                 <label className="admin-span-2">
                   {t("form.description")}
                   <textarea name="description" rows="4" placeholder={t("form.descriptionPlaceholder")} />

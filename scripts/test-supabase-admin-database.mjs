@@ -210,6 +210,8 @@ const catalogue = await readAdminCatalogueProducts({
 assert.equal(catalogue.isConfigured, true);
 assert.equal(catalogue.products.length, 1);
 assert.deepEqual(catalogue.products[0], {
+  styleFinder: {},
+  styleFinderEvidence: { listedShape: "", sampleWeight: "", photoShape: undefined, photoMetals: [], reportShapes: [] },
   id: "product-1",
   sku: "ER1001",
   slug: "diamond-ring",
@@ -421,6 +423,7 @@ const publicImages = [
   }
 ];
 assert.deepEqual(publicCatalogue.products[0], {
+  styleFinder: { centerShape: "round" },
   id: "product-1",
   sku: "ER1001",
   slug: "diamond-ring",
