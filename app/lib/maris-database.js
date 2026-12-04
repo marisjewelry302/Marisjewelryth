@@ -52,6 +52,7 @@ export {
   normalizeCustomerInquiry,
   normalizeInquiry,
   readAdminInquiries,
+  readAdminInquiryPhoto,
   readCustomerInquiries,
   updateAdminInquiryStatus
 } from "./maris-database/inquiries.js";

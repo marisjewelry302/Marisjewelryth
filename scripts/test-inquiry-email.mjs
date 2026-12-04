@@ -82,6 +82,23 @@ assert.ok(th.text.includes("เรียนคุณ ลูกค้า"), "fall
   assert.notEqual(shop.init.headers["Idempotency-Key"], customer.init.headers["Idempotency-Key"]);
 }
 
+// Reference JPEGs accompany the shop notification only.
+{
+  const { calls, fetchImpl } = recordingFetch();
+  const files = [Buffer.from("first-photo"), Buffer.from("second-photo")];
+  await sendInquiryEmails({ ...context(), photos: files.map((bytes) => ({ bytes })) }, { env: ENV, fetchImpl });
+
+  const [shop, customer] = calls;
+  assert.match(shop.body.text, /Reference photos: 2/);
+  assert.deepEqual(shop.body.attachments, files.map((bytes, index) => ({
+    filename: "ring-reference-" + (index + 1) + ".jpg",
+    content_type: "image/jpeg",
+    content: bytes.toString("base64")
+  })));
+  assert.equal(customer.body.attachments, undefined);
+  assert.doesNotMatch(customer.body.text, /Reference photos:/);
+}
+
 // --- a failed or crashing customer email never changes the shop outcome ---
 {
   const failed = recordingFetch([{ ok: true }, { ok: false, status: 422 }]);

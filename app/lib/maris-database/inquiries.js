@@ -2,6 +2,7 @@
 // Submission lives in app/lib/inquiries.js; this module owns the read contract.
 
 import { createSupabaseAdminClient, getSupabaseAdminConfig } from "./connection.js";
+import { INQUIRY_PHOTO_BUCKET, inquiryPhotoCount, inquiryPhotoPath } from "../inquiry-photos.js";
 
 const ADMIN_INQUIRY_SELECT = `
   id,
@@ -31,6 +32,8 @@ export function normalizeInquiry(row) {
     ? row.fields
     : {};
 
+  const referencePhotoCount = inquiryPhotoCount(row.metadata);
+
   return {
     id: row.id,
     customerId: row.customer_id || null,
@@ -45,6 +48,7 @@ export function normalizeInquiry(row) {
     // Only the form answers. metadata holds server-side annotations and is not
     // part of the response.
     fields,
+    ...(referencePhotoCount ? { referencePhotoCount } : {}),
     createdAt: row.created_at || null,
     updatedAt: row.updated_at || null
   };
@@ -81,6 +85,21 @@ export async function readAdminInquiries({ env = process.env, client, limit = 10
     inquiries: Array.isArray(data) ? data.map(normalizeInquiry).filter(Boolean) : [],
     checkedAt: new Date().toISOString()
   };
+}
+
+export async function readAdminInquiryPhoto(inquiryId, index, { env = process.env, client } = {}) {
+  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(inquiryId) || !Number.isInteger(index) || index < 1) {
+    return null;
+  }
+
+  const supabase = client || createSupabaseAdminClient(env);
+  const { data, error } = await supabase.from("inquiries").select("metadata").eq("id", inquiryId).maybeSingle();
+  if (error) throw error;
+  if (index > inquiryPhotoCount(data?.metadata)) return null;
+
+  const result = await supabase.storage.from(INQUIRY_PHOTO_BUCKET).download(inquiryPhotoPath(inquiryId, index));
+  if (result.error) throw result.error;
+  return result.data;
 }
 
 export async function updateAdminInquiryStatus(inquiryId, status, { env = process.env, client } = {}) {

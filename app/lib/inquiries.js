@@ -5,9 +5,10 @@
 // before any notification is attempted, so a mail problem can never lose an
 // enquiry.
 
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import { createSupabaseAdminClient, getSupabaseAdminConfig } from "./maris-database.js";
+import { prepareInquiryPhotos, removeInquiryPhotos, saveInquiryPhotos } from "./inquiry-photos.js";
 
 const INQUIRY_SELECT = "id, status, created_at";
 const DUPLICATE_WINDOW_MINUTES = 10;
@@ -98,13 +99,14 @@ export function validateInquiry(inquiry) {
   return errors;
 }
 
-export function buildInquiryFingerprint(inquiry) {
+export function buildInquiryFingerprint(inquiry, photos = []) {
   return createHash("sha256").update(JSON.stringify({
     kind: inquiry.kind,
     email: inquiry.email,
     phoneDigits: inquiry.phoneDigits,
     message: inquiry.message,
-    fields: inquiry.fields
+    fields: inquiry.fields,
+    ...(photos.length ? { photos: photos.map((photo) => photo.digest) } : {})
   })).digest("hex");
 }
 
@@ -161,7 +163,7 @@ async function resolveCustomerId(supabase, customerId) {
   return data?.id || null;
 }
 
-export async function createInquiry(input, { env = process.env, client, now = () => new Date(), sendEmails, customerId = null } = {}) {
+export async function createInquiry(input, { env = process.env, client, now = () => new Date(), sendEmails, customerId = null, referenceFiles = [] } = {}) {
   const inquiry = normalizeInquiryInput(input);
   const errors = validateInquiry(inquiry);
 
@@ -176,7 +178,8 @@ export async function createInquiry(input, { env = process.env, client, now = ()
   }
 
   const supabase = client || createSupabaseAdminClient(env);
-  const fingerprint = buildInquiryFingerprint(inquiry);
+  const photos = await prepareInquiryPhotos(referenceFiles);
+  const fingerprint = buildInquiryFingerprint(inquiry, photos);
   const duplicate = await findDuplicate(supabase, fingerprint, now);
 
   if (duplicate) {
@@ -192,10 +195,15 @@ export async function createInquiry(input, { env = process.env, client, now = ()
     return { status: "rate_limited" };
   }
 
+  const linkedCustomerId = await resolveCustomerId(supabase, customerId);
+  const photoInquiryId = photos.length ? randomUUID() : null;
+  if (photoInquiryId) await saveInquiryPhotos(supabase, photoInquiryId, photos);
+
   const { data, error } = await supabase
     .from("inquiries")
     .insert({
-      customer_id: await resolveCustomerId(supabase, customerId),
+      ...(photoInquiryId ? { id: photoInquiryId } : {}),
+      customer_id: linkedCustomerId,
       kind: inquiry.kind,
       full_name: inquiry.fullName,
       email: inquiry.email,
@@ -206,13 +214,17 @@ export async function createInquiry(input, { env = process.env, client, now = ()
       fields: inquiry.fields,
       metadata: {
         requestFingerprint: fingerprint,
-        phoneDigits: inquiry.phoneDigits
+        phoneDigits: inquiry.phoneDigits,
+        ...(photos.length ? { referencePhotoCount: photos.length } : {})
       }
     })
     .select(INQUIRY_SELECT)
     .single();
 
   if (error) {
+    // A definite database rejection cannot leave unattached photos behind.
+    // A transport failure could happen after commit, so leave the images intact.
+    if (photoInquiryId && error.code) await removeInquiryPhotos(supabase, photoInquiryId, photos.length);
     throw new Error(error.message || "Inquiry could not be saved.");
   }
 
@@ -224,7 +236,7 @@ export async function createInquiry(input, { env = process.env, client, now = ()
   }
 
   try {
-    const emailResult = await sendEmails({ inquiry, inquiryId: data.id });
+    const emailResult = await sendEmails({ inquiry, inquiryId: data.id, ...(photos.length ? { photos } : {}) });
 
     if (emailResult?.status === "not_configured") {
       return { ...created, status: "email_not_configured", missingEnv: emailResult.missingEnv || [] };

@@ -232,7 +232,11 @@ const en = {
       line_id_required: "Please enter your Line ID so we can reach you.",
       kind_unsupported: "This form could not be recognised. Please reload the page and try again.",
       rate_limited: "Too many messages from this address. Please try again later.",
-      service_unavailable: "Sending is unavailable right now. Please try again later or contact us directly."
+      service_unavailable: "Sending is unavailable right now. Please try again later or contact us directly.",
+      reference_photos_count: "Attach up to 6 reference photos.",
+      reference_photos_format: "A photo could not be read. Please remove it and select it again as a JPG or PNG.",
+      reference_photos_size: "The photos are too large to send. Try removing a photo or selecting smaller versions.",
+      reference_photos_upload_failed: "The photos could not be saved. Your form is still filled in. Try again shortly."
     }
   },
   unsubscribe: {
@@ -508,7 +512,11 @@ const th = {
       line_id_required: "โปรดกรอก Line ID เพื่อให้เราติดต่อกลับได้",
       kind_unsupported: "ไม่รู้จักแบบฟอร์มนี้ โปรดโหลดหน้าใหม่แล้วลองอีกครั้ง",
       rate_limited: "ส่งข้อความจากที่อยู่นี้บ่อยเกินไป โปรดลองอีกครั้งภายหลัง",
-      service_unavailable: "ขณะนี้ยังส่งข้อความไม่ได้ โปรดลองอีกครั้งภายหลังหรือติดต่อเราโดยตรง"
+      service_unavailable: "ขณะนี้ยังส่งข้อความไม่ได้ โปรดลองอีกครั้งภายหลังหรือติดต่อเราโดยตรง",
+      reference_photos_count: "แนบรูปแหวนตัวอย่างได้สูงสุด 6 รูป",
+      reference_photos_format: "เปิดรูปบางรูปไม่ได้ โปรดลบรูปนั้นแล้วเลือกใหม่เป็น JPG หรือ PNG",
+      reference_photos_size: "ไฟล์รูปมีขนาดใหญ่เกินไป ลองลบบางรูปหรือเลือกรูปขนาดเล็กลง",
+      reference_photos_upload_failed: "ยังบันทึกรูปไม่ได้ ข้อมูลที่กรอกยังอยู่ในฟอร์ม โปรดลองส่งอีกครั้ง"
     }
   },
   unsubscribe: {

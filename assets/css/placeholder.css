@@ -1547,6 +1547,70 @@ a {
   outline-offset: 2px;
 }
 
+.inquiry-photo-picker {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid rgba(0, 73, 58, 0.17);
+}
+
+.inquiry-photo-picker legend {
+  padding: 0 5px;
+  color: var(--maris-teal);
+  font-weight: 650;
+}
+
+.inquiry-photo-picker label {
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--maris-muted);
+}
+
+.inquiry-photo-picker input {
+  padding-block: 10px;
+  max-width: 100%;
+}
+
+.inquiry-photo-picker p,
+.inquiry-photo-picker ul {
+  margin: 0;
+}
+
+.inquiry-photo-picker ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.inquiry-photo-preview {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.inquiry-photo-preview img {
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.inquiry-photo-preview span {
+  overflow-wrap: anywhere;
+}
+
+.inquiry-photo-preview button {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--maris-teal);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .inquiry-form-note {
   font-size: 13px;
   line-height: 1.75;

@@ -2334,3 +2334,19 @@ td strong {
   margin-block: 8px 0;
   overflow-wrap: anywhere;
 }
+
+.inquiry-admin-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.inquiry-admin-photos a {
+  display: grid;
+  gap: 4px;
+}
+
+.inquiry-admin-photos img {
+  border-radius: 4px;
+  object-fit: cover;
+}

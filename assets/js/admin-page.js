@@ -4638,6 +4638,11 @@
     ].filter(([, value]) => Boolean(value));
     const currentStatus = getInquiryStatus(inquiry);
     const email = String(inquiry.email || "").trim();
+    const photoLinks = Array.from({ length: inquiry.referencePhotoCount || 0 }, (_, index) => {
+      const url = `/api/admin/inquiries/reference-photo?id=${encodeURIComponent(inquiry.id)}&photo=${index + 1}`;
+      const label = escapeHtml(t("inquiry.openReferencePhoto", { number: index + 1 }));
+      return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(url)}" alt="" width="96" height="96" loading="lazy"><span>${label}</span></a>`;
+    }).join("");
 
     detail.hidden = false;
     detail.innerHTML = `
@@ -4654,6 +4659,7 @@
         `).join("")}
       </dl>
       ${inquiry.message ? `<p class="admin-note admin-note-wide">${escapeHtml(inquiry.message)}</p>` : ""}
+      ${photoLinks ? `<section><h4>${escapeHtml(t("inquiry.referencePhotos"))}</h4><div class="inquiry-admin-photos">${photoLinks}</div></section>` : ""}
       <div class="admin-row-actions">
         ${INQUIRY_STATUSES.map((status) => `
           <button type="button" data-inquiry-set-status="${escapeHtml(status)}" data-inquiry-id="${escapeHtml(inquiry.id)}" data-requires="operations:write"${status === currentStatus ? " disabled" : ""}>

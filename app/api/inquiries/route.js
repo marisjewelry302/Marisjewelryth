@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 
 import { SESSION_COOKIE_NAME, verifyCustomerSession } from "../../lib/customer-auth.js";
 import { createInquiry } from "../../lib/inquiries.js";
+import { INQUIRY_PHOTO_FIELD } from "../../lib/inquiry-photo-limits.js";
+import { InquiryPhotoError } from "../../lib/inquiry-photos.js";
 import { sendInquiryEmails } from "../../lib/inquiry-email.js";
 import { isSameOriginRequest } from "../../lib/request-security.js";
 
@@ -23,11 +25,23 @@ export async function POST(request) {
   }
 
   let body;
+  let referenceFiles = [];
 
   try {
-    body = await request.json();
+    if (request.headers.get("content-type")?.toLowerCase().startsWith("multipart/form-data")) {
+      if (Number(request.headers.get("content-length")) > 4_000_000) {
+        return json({ code: "reference_photos_size" }, 413);
+      }
+      const form = await request.formData();
+      body = JSON.parse(form.get("inquiry"));
+      if (body?.kind !== "contact" || body.sourcePage !== "contact-us") throw new Error("Invalid photo inquiry");
+      referenceFiles = form.getAll(INQUIRY_PHOTO_FIELD);
+    } else {
+      body = await request.json();
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid inquiry");
   } catch {
-    return json({ error: "Invalid JSON payload.", code: "invalid_json" }, 400);
+    return json({ error: "Invalid inquiry payload.", code: "invalid_json" }, 400);
   }
 
   try {
@@ -37,6 +51,7 @@ export async function POST(request) {
     const session = verifyCustomerSession(request.cookies.get(SESSION_COOKIE_NAME)?.value);
     const result = await createInquiry(body, {
       customerId: session.isValid ? session.customerId : null,
+      referenceFiles,
       sendEmails: (context) => sendInquiryEmails(context)
     });
 
@@ -77,6 +92,10 @@ export async function POST(request) {
 
     return json({ error: "Your message could not be sent.", code: "send_failed" }, 500);
   } catch (error) {
+    if (error instanceof InquiryPhotoError) {
+      if (error.code === "reference_photos_upload_failed") return json({ code: error.code }, 503);
+      return json({ code: error.code, errors: [{ field: INQUIRY_PHOTO_FIELD, code: error.code }] }, 400);
+    }
     console.error("Inquiry submission failed", error);
     return json({ error: "Your message could not be sent.", code: "send_failed" }, 500);
   }

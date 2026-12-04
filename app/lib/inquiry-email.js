@@ -6,6 +6,8 @@
 // type any address into it; the per-email throttle in inquiries.js and the
 // same-origin check in the route keep it from being used as a mail relay.
 
+import { inquiryPhotoName } from "./inquiry-photos.js";
+
 const RESEND_EMAIL_ENDPOINT = "https://api.resend.com/emails";
 const RESEND_API_KEY_ENV = "RESEND_API_KEY";
 const MARIS_EMAIL_FROM_ENV = "MARIS_EMAIL_FROM";
@@ -55,13 +57,14 @@ export function getInquiryEmailConfig(env = process.env) {
   return { apiKey, from, to, missingEnv, isConfigured: missingEnv.length === 0 };
 }
 
-export function buildInquiryEmail({ inquiry, inquiryId }) {
+export function buildInquiryEmail({ inquiry, inquiryId, photos = [] }) {
   const kindLabel = KIND_LABELS[inquiry.kind] || "Website inquiry";
   const rows = [
     ["Name", inquiry.fullName],
     ["Email", inquiry.email],
     ["Phone", inquiry.phone],
     ["Page", inquiry.sourcePage],
+    ["Reference photos", photos.length],
     ...Object.entries(inquiry.fields || {}).map(([key, value]) => [labelFor(key), value])
   ].filter(([, value]) => Boolean(value));
 
@@ -156,7 +159,7 @@ export function buildInquiryAcknowledgementEmail({ inquiry, inquiryId }) {
   return { subject: copy.subject, html, text };
 }
 
-async function postToResend({ config, message, to, replyTo, idempotencyKey, fetchImpl }) {
+async function postToResend({ config, message, to, replyTo, idempotencyKey, fetchImpl, attachments = [] }) {
   const response = await fetchImpl(RESEND_EMAIL_ENDPOINT, {
     method: "POST",
     headers: {
@@ -172,7 +175,8 @@ async function postToResend({ config, message, to, replyTo, idempotencyKey, fetc
       reply_to: replyTo,
       subject: message.subject,
       html: message.html,
-      text: message.text
+      text: message.text,
+      ...(attachments.length ? { attachments } : {})
     })
   });
 
@@ -197,7 +201,12 @@ export async function sendInquiryEmails(context, { env = process.env, fetchImpl 
     to: config.to,
     replyTo: context.inquiry.email,
     idempotencyKey: context.inquiryId,
-    fetchImpl
+    fetchImpl,
+    attachments: (context.photos || []).map(({ bytes }, index) => ({
+      filename: inquiryPhotoName(index + 1),
+      content_type: "image/jpeg",
+      content: bytes.toString("base64")
+    }))
   });
 
   // The customer's acknowledgement is a courtesy: whatever happens here must not

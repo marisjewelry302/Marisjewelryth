@@ -6,6 +6,8 @@ import { groupRingStoneFields } from "../lib/ring-customization";
 import { useLocale } from "../hooks/useLocale";
 import { trackEvent } from "../lib/track";
 import ContactSocialStrip from "./ContactSocialStrip";
+import InquiryReferencePhotos from "./InquiryReferencePhotos";
+import { INQUIRY_PHOTO_FIELD } from "../lib/inquiry-photo-limits";
 
 const INQUIRY_ENDPOINT = "/api/inquiries";
 
@@ -14,7 +16,7 @@ function collectData(formData) {
   const data = {};
 
   for (const [name, rawValue] of formData.entries()) {
-    if (ignored.has(name)) {
+    if (ignored.has(name) || typeof rawValue !== "string") {
       continue;
     }
 
@@ -64,6 +66,8 @@ export default function LeadForm({
   const [failed, setFailed] = useState(false);
   const [statusType, setStatusType] = useState("");
   const [fieldErrors, setFieldErrors] = useState([]);
+  const [referencePhotos, setReferencePhotos] = useState([]);
+  const [preparingPhotos, setPreparingPhotos] = useState(false);
   const errorListId = useId();
 
   // Marks a field as invalid and ties it to the error list. Fields are
@@ -105,7 +109,7 @@ export default function LeadForm({
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (sending) {
+    if (sending || preparingPhotos) {
       return;
     }
 
@@ -136,17 +140,23 @@ export default function LeadForm({
     setCopied(false);
 
     try {
+      const inquiry = JSON.stringify({
+        kind: type === "quote" ? "quote" : "contact",
+        subject,
+        sourcePage,
+        locale,
+        fields: data
+      });
+      const photoBody = referencePhotos.length ? new FormData() : null;
+      if (photoBody) {
+        photoBody.set("inquiry", inquiry);
+        for (const photo of referencePhotos) photoBody.append(INQUIRY_PHOTO_FIELD, photo.blob, "reference.jpg");
+      }
       const response = await fetch(INQUIRY_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: photoBody ? undefined : { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({
-          kind: type === "quote" ? "quote" : "contact",
-          subject,
-          sourcePage,
-          locale,
-          fields: data
-        })
+        body: photoBody || inquiry
       });
       const payload = await response.json().catch(() => ({}));
 
@@ -161,6 +171,7 @@ export default function LeadForm({
 
         if (resetOnSuccess) {
           form.reset();
+          setReferencePhotos([]);
         }
 
         return;
@@ -190,7 +201,9 @@ export default function LeadForm({
 
       // Never print payload.error: the API answers in English only.
       setStatus(
-        response.status === 429
+        payload.code === "reference_photos_upload_failed" || response.status === 413
+          ? copy.errors[payload.code] || copy.errors.reference_photos_size
+          : response.status === 429
           ? copy.errors.rate_limited
           : response.status === 503
             ? copy.errors.service_unavailable
@@ -225,6 +238,16 @@ export default function LeadForm({
         <input type="hidden" name="subject" value={subject} />
         <input type="hidden" name="source_page" value={sourcePage} />
         {children}
+        {includeRingCustomization && (
+          <InquiryReferencePhotos
+            locale={locale}
+            photos={referencePhotos}
+            onChange={setReferencePhotos}
+            preparing={preparingPhotos}
+            onPreparing={setPreparingPhotos}
+            disabled={sending}
+          />
+        )}
         <p className="form-status" role="status" aria-live="polite" data-type={statusType || undefined}>{status}</p>
         {fieldErrors.length > 0 && (
           <ul className="form-status-list" id={errorListId}>
@@ -233,7 +256,7 @@ export default function LeadForm({
             ))}
           </ul>
         )}
-        <button className="inquiry-submit" type="submit" disabled={sending}>
+        <button className="inquiry-submit" type="submit" disabled={sending || preparingPhotos}>
           {sending
             ? copy.sending
             : type === "quote" ? copy.submitQuote : type === "newsletter" ? copy.submitNewsletter : copy.submitContact}
