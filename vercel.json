@@ -2,5 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "npm ci",
-  "buildCommand": "node scripts/backfill-ring-style-finder.mjs && npm run build"
+  "buildCommand": "npm run build"
 }
