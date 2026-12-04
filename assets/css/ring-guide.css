@@ -161,13 +161,11 @@
   overflow: visible;
 }
 
-/* Diamond renders sit on white; multiply drops the white into the card. */
 .rg-photo {
   width: 96px;
   height: 96px;
   flex: none;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
 
 .ring-guide__summary .rg-photo {
