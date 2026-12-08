@@ -124,6 +124,7 @@ export default async function ProductPage({ params }) {
 export async function ProductPageView({ params, locale = "en" }) {
   const copy = uiText[locale === THAI_LOCALE ? "th" : "en"];
   const t = copy.product;
+  const quoteLabel = locale === THAI_LOCALE ? "ขอใบเสนอราคา" : "Request a Quote";
   const { slug } = await params;
   const requestedSlug = readRequestedSlug(slug);
   const { product } = await getProductBySlug(requestedSlug);
@@ -232,15 +233,15 @@ export async function ProductPageView({ params, locale = "en" }) {
               <p className="product-price" data-product-price>{formatPrice(product.basePrice, locale)}</p>
 
               <div className="product-actions">
-                <AddToBagButton product={product} collectionLabel={storedCollectionLabel} />
-                <WishlistButton item={wishlistItem} variant="action" />
                 <ProductContactLink
                   className="product-action is-primary is-contact"
                   productCode={product.sku}
                   hasMetalChoice={metalOptions.length > 1}
                 >
-                  {t.contactToOrder}
+                  {quoteLabel}
                 </ProductContactLink>
+                <AddToBagButton product={product} collectionLabel={storedCollectionLabel} />
+                <WishlistButton item={wishlistItem} variant="action" />
                 <div className="product-social" role="group" aria-label={t.chatWithMaris}>
                   <span className="product-social-label">{t.chatWithMaris}</span>
                   <div className="product-social-links">
@@ -370,7 +371,7 @@ export async function ProductPageView({ params, locale = "en" }) {
               productCode={product.sku}
               hasMetalChoice={metalOptions.length > 1}
             >
-              {t.contactToOrder}
+              {quoteLabel}
             </ProductContactLink>
           </div>
         </ProductMetalProvider>

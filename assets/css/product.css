@@ -746,15 +746,18 @@
   transform: translateY(-2px);
 }
 
-.product-action.is-primary,
-.product-action.is-added {
+.product-action.is-primary {
   background: var(--maris-teal);
   color: var(--maris-white);
 }
 
-.product-action.is-primary:hover,
-.product-action.is-added:hover {
+.product-action.is-primary:hover {
   background: #00382d;
+}
+
+.product-action.is-added {
+  background: var(--maris-shadow);
+  color: var(--maris-teal);
 }
 
 .wishlist-action {
@@ -768,6 +771,9 @@
 
 .product-action.is-contact {
   grid-column: 1 / -1;
+  min-height: 52px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .product-social {
