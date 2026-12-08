@@ -138,7 +138,6 @@ export default async function HomeView({ locale = "en" }) {
           ))}
         </div>
 
-        <RingGuideBanner locale={locale} className="ring-guide-banner--home" />
       </section>
 
       <section className="atelier-reveal" aria-label={c.catalogueLabel}>
@@ -192,6 +191,8 @@ export default async function HomeView({ locale = "en" }) {
       <BestSellerSection items={bestSellerProducts} />
 
       <HomeServiceStories locale={locale} />
+
+      <RingGuideBanner locale={locale} className="ring-guide-banner--home" />
 
       <section className="value-strip" aria-labelledby="value-heading">
         <div className="value-lead">

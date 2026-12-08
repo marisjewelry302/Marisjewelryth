@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { THAI_LOCALE, localizePath } from "../lib/i18n";
 import { RING_GUIDE_TEXT } from "../lib/ring-guide";
-import RingGuideIcon from "./RingGuideIcons";
 import { RING_GUIDE_ENABLED } from "../lib/ring-guide-flag";
 import "../../assets/css/ring-guide.css";
 
@@ -13,16 +12,12 @@ export default function RingGuideBanner({ locale = "en", className = "" }) {
   if (!RING_GUIDE_ENABLED) return null;
   const lang = locale === THAI_LOCALE ? "th" : "en";
   const t = RING_GUIDE_TEXT[lang];
+  const Title = className.split(" ").includes("ring-guide-banner--home") ? "h2" : "p";
 
   return (
     <aside className={`ring-guide-banner${className ? ` ${className}` : ""}`} aria-label={t.eyebrow}>
-      <div className="ring-guide-banner__art">
-        <RingGuideIcon name="shape-oval" />
-        <RingGuideIcon name="prong-four" />
-        <RingGuideIcon name="set-prong" />
-      </div>
       <div className="ring-guide-banner__copy">
-        <p className="ring-guide-banner__title">{t.bannerTitle}</p>
+        <Title className="ring-guide-banner__title">{t.bannerTitle}</Title>
         <p className="ring-guide-banner__text">{t.bannerText}</p>
       </div>
       <Link className="ring-guide-banner__cta" href={localizePath("/ring-guide", lang)}>

@@ -407,19 +407,13 @@
   background: var(--maris-paper);
 }
 
-/* On the home page it closes the "shop by category" grid. */
+/* A distinct home section immediately before Why Maris. */
 .ring-guide-banner--home {
-  margin: clamp(28px, 3.5vw, 44px) auto 0;
-}
-
-.ring-guide-banner__art {
-  display: flex;
-  flex: none;
-}
-
-.ring-guide-banner__art .rg-icon {
-  width: 46px;
-  height: 46px;
+  margin: clamp(32px, 4vw, 56px) auto;
+  padding: clamp(28px, 4vw, 48px);
+  border: 2px solid var(--maris-gold);
+  background: var(--maris-white);
+  box-shadow: 0 12px 32px var(--maris-shadow);
 }
 
 .ring-guide-banner__copy {
@@ -431,6 +425,12 @@
   margin: 0;
   font-weight: 600;
   color: var(--maris-teal);
+}
+
+.ring-guide-banner--home .ring-guide-banner__title {
+  font-family: var(--maris-font-display);
+  font-size: clamp(36px, 3.7vw, 58px);
+  line-height: 1.25;
 }
 
 .ring-guide-banner__text {
@@ -471,8 +471,12 @@
     padding: 14px 16px;
   }
 
-  .ring-guide-banner__art {
-    display: none;
+  .ring-guide-banner--home .ring-guide-banner__title {
+    font-size: clamp(30px, 9vw, 40px);
+  }
+
+  .ring-guide-banner--home {
+    padding: 28px 20px;
   }
 
   .ring-guide-banner__cta {
