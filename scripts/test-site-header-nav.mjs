@@ -44,7 +44,7 @@ assert.match(
   "Wedding band dropdown should include Men's Wedding Bands"
 );
 
-assert.match(dropdownNav, /label:\s*"Gift"/, "Gift should be a top-level dropdown label");
+assert.match(dropdownNav, /label:\s*"Gifts"/, "Gifts should be a top-level dropdown label");
 assert.match(dropdownNav, /label:\s*"Our Expertise"/, "Our Expertise should remain a top-level dropdown label");
 assert.match(dropdownNav, /label:\s*"About Us"/, "About Us should remain a top-level dropdown label");
 

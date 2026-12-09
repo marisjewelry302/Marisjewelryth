@@ -33,7 +33,7 @@ const en = {
         ]
       },
       {
-        label: "Gift",
+        label: "Gifts",
         items: [
           { href: "/category/necklaces-pendants", label: "Necklaces & Pendants" },
           { href: "/category/bracelets", label: "Bracelets" },
