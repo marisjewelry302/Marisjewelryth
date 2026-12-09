@@ -277,7 +277,7 @@ export default function SiteHeader() {
       const next = !current;
       // Opening lands on the group the reader is already in, so they see where they are.
       if (next) {
-        const here = t.header.groups.find((group) => group.items.some((item) => isCurrent(item.href)));
+        const here = t.header.groups.find((group) => group.items?.some((item) => isCurrent(item.href)));
         setOpenGroup(here ? here.label : null);
       }
       return next;
@@ -473,6 +473,20 @@ export default function SiteHeader() {
           ))}
 
           {t.header.groups.map((group, index) => {
+            if (group.href) {
+              return (
+                <Link
+                  key={group.href}
+                  href={localHref(group.href)}
+                  className="nav-single-link"
+                  aria-current={isCurrent(group.href) ? "page" : undefined}
+                  onNavigate={closeMenu}
+                >
+                  {group.label}
+                </Link>
+              );
+            }
+
             const current = group.items.some((item) => isCurrent(item.href));
 
             // A group with a single entry is just a link on a phone; a heading

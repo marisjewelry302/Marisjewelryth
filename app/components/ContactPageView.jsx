@@ -10,7 +10,7 @@ const copy = {
   en: {
     eyebrow: "Maris Service",
     title: "Let's plan your piece",
-    lead: "Reach out for engagement rings, wedding bands, custom work, gifts, OEM development, or wholesale conversations.",
+    lead: "Reach out for engagement rings, wedding bands, custom work, gifts, OEM development, or wholesale inquiries.",
     directTitle: "Direct contact",
     email: "Email",
     phone: "Phone",
@@ -44,7 +44,7 @@ const copy = {
     contacts: [
       ["Email", "Email"],
       ["Phone", "Phone"],
-      ["Line", "Line"],
+      ["Line", "LINE"],
       ["WhatsApp", "WhatsApp"]
     ],
     timing: "Timing",
@@ -72,9 +72,9 @@ const copy = {
     tags: ["นัดหมายส่วนตัว", "ออกแบบตามสั่ง", "OEM และขายส่ง"],
     helpTitle: "เราช่วยอะไรได้บ้าง",
     help: [
-      { title: "คำแนะนำเรื่องสินค้า", text: "ช่วยเลือกทิศทางการออกแบบ เปรียบเทียบชิ้นงาน หรือคัดสไตล์ให้แคบลงก่อนตัดสินใจ" },
+      { title: "คำแนะนำเรื่องสินค้า", text: "เราช่วยคุณเลือกแนวทางการออกแบบ เปรียบเทียบชิ้นงาน หรือคัดแบบที่ชอบก่อนตัดสินใจ" },
       { title: "พัฒนางานสั่งทำ", text: "พูดคุยเรื่องภาพอ้างอิง โทนโลหะ ตัวเลือกพลอย สัดส่วน และกำหนดเวลาของงานสั่งผลิต" },
-      { title: "สอบถามสำหรับธุรกิจ", text: "เริ่มต้นพูดคุยเรื่องการผลิต OEM ค้าปลีกแบบคัดสรร หรือการสนับสนุนการขายส่งอย่างเป็นระบบ" }
+      { title: "สอบถามบริการสำหรับธุรกิจ", text: "เริ่มต้นพูดคุยเรื่องการผลิต OEM ค้าปลีกแบบคัดสรร หรือการสนับสนุนการขายส่งอย่างเป็นระบบ" }
     ],
     jumpToForm: "ส่งข้อความสอบถาม ↓",
     formTitle: "ส่งข้อความสอบถาม",
@@ -97,7 +97,7 @@ const copy = {
     contacts: [
       ["Email", "อีเมล"],
       ["Phone", "โทรศัพท์"],
-      ["Line", "Line"],
+      ["Line", "LINE"],
       ["WhatsApp", "WhatsApp"]
     ],
     timing: "ช่วงเวลา",

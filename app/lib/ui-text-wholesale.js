@@ -4,10 +4,10 @@
 export const wholesaleEn = {
   eyebrow: "Maris Wholesale",
   title: "Wholesale portal",
-  lead: "Fine jewelry in real gold, real diamonds, and real gemstones, crafted in our Bangkok atelier for retailers, brands, and boutique buyers.",
+  lead: "Our Bangkok atelier crafts fine jewelry with genuine gold, diamonds, and gemstones for retailers, brands, and boutiques.",
   inquiry: {
     title: "Start with an inquiry",
-    text: "Tell us about your store or brand and the pieces you need, with the quantity and timing you have in mind. The atelier replies with terms and next steps.",
+    text: "Tell us about your store or brand, the pieces you need, your estimated quantities, and your timeline. The atelier will reply with terms and next steps.",
     action: "Send an inquiry",
     emailLabel: "Or email us directly",
     email: "marisjewelryth@gmail.com",
@@ -19,10 +19,10 @@ export const wholesaleEn = {
     title: "How wholesale works",
     audience: "Maris wholesale is for jewelry stores and boutiques, online sellers, private-label brands, distributors, and corporate gifting buyers who want fine jewelry made in our Bangkok atelier.",
     steps: [
-      { title: "1. Send an inquiry", text: "Tell us whether you plan wholesale, retail, private label, event pieces, or a specific collection, and the categories, quantity, and timing you have in mind." },
+      { title: "1. Send an inquiry", text: "Tell us whether you need pieces for wholesale, retail, a private label, an event, or a specific collection. Include the product categories, estimated quantities, and timeline." },
       { title: "2. The atelier replies", text: "We narrow down product type, material, finish, and quantity, and share terms and next steps before anything is ordered." },
       { title: "3. Apply for a wholesale account", text: "Sign in with your Maris account (or create one) and apply on this page. The atelier reviews every application and sets your wholesale terms." },
-      { title: "4. Order online", text: "Approved partners see wholesale prices and minimum quantities, and send purchase orders here. Wholesale pieces are made to order." }
+      { title: "4. Order online", text: "Approved partners can view wholesale prices and minimum quantities and submit purchase orders here. Wholesale pieces are made to order." }
     ]
   },
   highlights: {
@@ -30,8 +30,8 @@ export const wholesaleEn = {
     items: [
       { title: "Fine jewelry", text: "Rings, wedding bands, earrings, necklaces, and bracelets, designed with care for selective retail and boutique collections." },
       { title: "Real gold", text: "Pieces in genuine gold. Tell us the karat and tone you need and we will confirm what we can make for you." },
-      { title: "Real diamond", text: "Genuine diamond jewelry, from classic solitaires to delicate accents. Share your size and quality direction for a quotation." },
-      { title: "Real gemstone", text: "Genuine gemstones in the colors your customers love. Share your preferred stones and budget and we will advise on options." }
+      { title: "Genuine diamonds", text: "Genuine diamond jewelry, from classic solitaires to delicate accents. Tell us your preferred diamond size and quality so we can prepare a quote." },
+      { title: "Genuine gemstones", text: "Genuine gemstones in the colors your customers love. Share your preferred stones and budget and we will advise on options." }
     ]
   },
   loading: "Loading your wholesale account…",
@@ -75,8 +75,8 @@ export const wholesaleEn = {
   categories: {
     "fine-jewelry": "Fine jewelry",
     "real-gold": "Real gold",
-    "real-diamond": "Real diamond",
-    "real-gemstone": "Real gemstone"
+    "real-diamond": "Genuine diamonds",
+    "real-gemstone": "Genuine gemstones"
   },
   status: {
     pending: { title: "Application under review", text: "Thank you, {company}. The atelier is reviewing your application and will contact you to confirm your wholesale terms." },
@@ -189,7 +189,7 @@ export const wholesaleEn = {
 export const wholesaleTh = {
   eyebrow: "Maris Wholesale",
   title: "พอร์ทัลขายส่ง",
-  lead: "เครื่องประดับ Fine Jewelry ทองแท้ เพชรแท้ และพลอยแท้ ผลิตอย่างประณีตจากอะเทลิเยร์ของเราในกรุงเทพฯ สำหรับร้านค้า แบรนด์ และผู้ซื้อบูติก",
+  lead: "เราผลิตเครื่องประดับทองแท้ เพชรแท้ และพลอยแท้อย่างประณีตในเวิร์กช็อปของเราที่กรุงเทพฯ สำหรับร้านเครื่องประดับ แบรนด์ และร้านบูติก",
   inquiry: {
     title: "เริ่มต้นด้วยการส่งคำสอบถาม",
     text: "บอกเราเกี่ยวกับร้านหรือแบรนด์ของคุณ และชิ้นงานที่ต้องการ พร้อมจำนวนและระยะเวลาที่คาดไว้ ทีมงานจะตอบกลับพร้อมเงื่อนไขและขั้นตอนถัดไป",

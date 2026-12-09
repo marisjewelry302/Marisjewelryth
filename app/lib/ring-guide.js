@@ -65,13 +65,13 @@ const STEPS = {
   },
   bandShape: {
     id: "shape",
-    title: { en: "Which diamond shape along the band?", th: "เพชรในแถวเป็นทรงไหน" },
+    title: { en: "Which diamond shape would you like along the band?", th: "เพชรในแถวเป็นทรงไหน" },
     hint: { en: "Round is the most common; fancy shapes make the band stand out.", th: "ทรงกลมนิยมที่สุด ทรงแฟนซีทำให้แถวดูโดดเด่นขึ้น" },
     options: [...SHAPES.filter((shape) => ["round", "oval", "emerald", "princess", "marquise", "pear"].includes(shape.id)), UNSURE]
   },
   style: {
     id: "style",
-    title: { en: "What style of head?", th: "ชอบหัวแหวนสไตล์ไหน" },
+    title: { en: "Which setting style do you prefer?", th: "ชอบหัวแหวนสไตล์ไหน" },
     hint: { en: "The head is everything around the centre diamond.", th: "หัวแหวน = ส่วนที่ล้อมรอบเพชรเม็ดกลาง" },
     options: [
       { id: "solitaire", icon: "style-solitaire", filter: "style:solitaire", label: { en: "Classic solitaire", th: "เม็ดเดี่ยวคลาสสิก" }, desc: { en: "Just the centre diamond. Clean and timeless.", th: "มีแค่เพชรเม็ดกลาง เรียบหรูไม่ตกยุค" } },
@@ -84,7 +84,7 @@ const STEPS = {
   },
   prong: {
     id: "prong",
-    title: { en: "Which prongs (เตย) hold the diamond?", th: "ชอบเตยแบบไหน" },
+    title: { en: "Which prong style do you prefer?", th: "ชอบเตยแบบไหน" },
     hint: { en: "Prongs decide how secure the stone is and how much of it shows.", th: "เตยคือขาที่จับเพชร มีผลทั้งความแน่นและการโชว์เนื้อเพชร" },
     options: [
       { id: "four-round", icon: "prong-four", label: { en: "4 round prongs", th: "4 เตยกลม" }, desc: { en: "Shows the most diamond; the classic choice.", th: "เห็นเนื้อเพชรมากที่สุด แบบคลาสสิกยอดนิยม" } },
@@ -307,7 +307,7 @@ export const RING_GUIDE_TEXT = {
     metaDescription: "Not sure what ring you want? Choose a ring type, diamond shape, head style, prongs and setting step by step, then send your ideas to the Maris atelier.",
     eyebrow: "Ring Style Finder",
     title: "Find the ring that feels like you",
-    lead: "Not sure where to start? Answer a few visual questions about shape, prongs and setting. We will turn your answers into a brief our atelier can price and design from.",
+    lead: "Not sure where to start? Answer a few visual questions about shape, prongs and setting. We will use your answers to create a brief so our atelier can suggest a design and estimate the price.",
     stepOf: "Step {current} of {total}",
     back: "Back",
     next: "Next",
@@ -335,7 +335,7 @@ export const RING_GUIDE_TEXT = {
     metaDescription: "ยังไม่รู้ว่าจะทำแหวนแบบไหน? เลือกประเภทแหวน ทรงเพชร หัวแหวน เตย และแนวฝังทีละขั้น แล้วส่งให้ทีมช่าง Maris ประเมินแบบและราคา",
     eyebrow: "ช่วยเลือกแบบแหวน",
     title: "ค้นหาแหวนที่ใช่สำหรับคุณ",
-    lead: "ยังไม่รู้จะเริ่มตรงไหน? ตอบคำถามสั้นๆ แบบดูภาพเลือก ทั้งทรงเพชร เตย และแนวฝัง แล้วเราจะสรุปเป็นบรีฟให้ทีมช่างช่วยออกแบบและประเมินราคา",
+    lead: "ยังไม่รู้จะเริ่มตรงไหน? เลือกคำตอบจากภาพประกอบ ทั้งทรงเพชร เตย และแนวฝัง แล้วเราจะสรุปเป็นบรีฟให้ทีมช่างช่วยออกแบบและประเมินราคา",
     stepOf: "ขั้นที่ {current} จาก {total}",
     back: "ย้อนกลับ",
     next: "ถัดไป",

@@ -40,13 +40,13 @@ export const journalArticles = [
         {
           "title": "Four sizes, one design",
           "paragraphs": [
-            "The video puts the same ring on the finger at four sizes. Here is how each one looks."
+            "The video shows how four diamond sizes look on the hand in the same ring design."
           ],
           "bullets": [
             "0.5 carat: neat and refined, easy to wear every day",
             "1 carat: starts to stand out and still matches most outfits",
-            "1.5 carat: fuller and more luxurious, a clear focal point on the hand",
-            "2 carat: the boldest of the four, one ring is enough"
+            "1.5 carats: fuller and more luxurious, a clear focal point on the hand",
+            "2 carats: the boldest of the four, with enough presence to wear on its own"
           ]
         },
         {

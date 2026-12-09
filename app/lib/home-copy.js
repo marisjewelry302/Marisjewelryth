@@ -1,5 +1,4 @@
-// Copy for the homepage and its service sections, in both languages. The
-// English values are the strings the page used before it was translated.
+// Copy for the homepage and its service sections, in both languages.
 
 export const HOME_FAQS_TH = [
   {
@@ -70,8 +69,8 @@ export const homeCopy = {
     promisesKicker: "The Maris Promise",
     promises: [
       { title: "Lifelong cleaning service", text: "Cleaning and care for as long as Maris Jewelry is in business." },
-      { title: "Special price from manufacturer", text: "Made and priced direct from our own atelier." },
-      { title: "Worldwide shipment", text: "Carefully packed and sent to you wherever you are." }
+      { title: "Direct pricing from our atelier", text: "We make our jewelry in-house and offer it directly to you." },
+      { title: "Worldwide shipping", text: "Carefully packed and sent to you wherever you are." }
     ],
     answersKicker: "Maris answers",
     answersHeading: "How can we help you get started?",
@@ -125,7 +124,7 @@ export const homeCopy = {
     newArrival: "สินค้าใหม่",
     catalogueFallback: "ตัวอย่างแคตตาล็อก Maris",
     availabilityNote:
-      "ห้องทำงานของเราจะยืนยันความพร้อมของสินค้าด้วยตนเอง ก่อนสรุปรายละเอียดคำสั่งซื้อ",
+      "ทีม Maris จะยืนยันว่ามีสินค้าพร้อมจำหน่ายก่อนสรุปรายละเอียดคำสั่งซื้อ",
     imageSoon: "ภาพจะมาเร็ว ๆ นี้",
     fallbackCards: [
       { kicker: "เริ่มต้นที่นี่", title: "คัดสรรแหวนหมั้น" },
@@ -154,7 +153,7 @@ export const homeCopy = {
       "ค้นหาก้าวถัดไปของคุณ ไม่ว่าจะเลือกจากคอลเลกชัน วางแผนชิ้นงานสั่งทำ หรือหาแหล่งผลิตสำหรับธุรกิจ",
     services: {
       customKicker: "งานสั่งทำและเครื่องประดับสำหรับงานแต่ง",
-      customHeading: "ชิ้นหนึ่งของเรื่องราวคุณ",
+      customHeading: "ชิ้นงานที่บอกเล่าเรื่องราวของคุณ",
       customImageAlt: "แรงบันดาลใจงานออกแบบเครื่องประดับ ด้วยแหวน ภาพร่าง และกล่องแหวนสีเขียว",
       customText: "ตั้งแต่ไอเดียแรกไปจนถึงเครื่องประดับที่ทำเพื่อคุณเท่านั้น ทั้งชิ้นงานส่วนตัว แหวนหมั้น และแหวนแถวคู่กัน",
       customSteps: "แชร์ไอเดีย → พูดคุยเรื่องแบบและวัสดุ → ยืนยันรายละเอียด",

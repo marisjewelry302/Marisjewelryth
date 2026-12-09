@@ -1,8 +1,7 @@
 // Interface strings shared by every page (header, footer, cookie banner, forms,
 // home), keyed by locale. Client components read only this file through
 // useLocale, so the larger storefront dictionary in ui-text-shop.js is loaded
-// only on the pages that use it. The English values
-// are the strings the components used before translation, unchanged.
+// only on the pages that use it.
 
 const en = {
   header: {
@@ -14,7 +13,7 @@ const en = {
     homeLabel: "Go to homepage",
     home: "Home",
     skipToContent: "Skip to main content",
-    logoAlt: "Maris Jewelry Logo",
+    logoAlt: "Maris Jewelry logo",
     browse: "Shop engagement rings",
     primaryNav: "Primary navigation",
     account: "Account",
@@ -43,18 +42,8 @@ const en = {
           { href: "/collections", label: "Collections" }
         ]
       },
-      {
-        label: "Ready to Ship",
-        items: [
-          { href: "/ready-to-ship", label: "Ready to Ship" }
-        ]
-      },
-      {
-        label: "Wholesale",
-        items: [
-          { href: "/wholesale", label: "Wholesale" }
-        ]
-      },
+      { href: "/ready-to-ship", label: "Ready to Ship" },
+      { href: "/wholesale", label: "Wholesale" },
       {
         label: "Our Expertise",
         items: [
@@ -107,7 +96,7 @@ const en = {
       {
         key: "newsletter",
         title: "Newsletter",
-        body: "Receive collection notes, custom design updates, and Maris Jewelry announcements.",
+        body: "Get collection news, updates on custom designs, and announcements from Maris Jewelry.",
         newsletter: true
       }
     ],
@@ -126,8 +115,8 @@ const en = {
     emailAddress: "Email address",
     pageConsent: "By joining, you agree to receive Maris Jewelry marketing emails. You can unsubscribe at any time. See our",
     privacyPolicy: "Privacy Policy",
-    joinPage: "Join Newsletter",
-    footerConsent: "By joining, you agree to receive marketing emails. Unsubscribe any time.",
+    joinPage: "Join the Newsletter",
+    footerConsent: "By joining, you agree to receive marketing emails. You can unsubscribe at any time.",
     joinLabel: "Join newsletter",
     join: "Join"
   },
@@ -193,7 +182,7 @@ const en = {
       quote: {
         status: "Your quote request has been sent to the Maris atelier.",
         title: "Your quote request is with us",
-        body: "The atelier will confirm availability for your selected pieces and reply with pricing direction."
+        body: "The atelier will confirm availability for your selected pieces and reply with pricing information."
       },
       newsletter: {
         status: "Your details have been sent to the Maris atelier.",
@@ -203,7 +192,7 @@ const en = {
     },
     failure: {
       title: "We could not send that",
-      body: "Your message did not reach the atelier. Copy the summary below and send it through Line, email, or phone, and we will pick it up from there."
+      body: "Your message did not reach the atelier. Copy the summary below and send it via LINE, by email, or by phone, and we will pick it up from there."
     },
     selectPiece: "Please select at least one piece before sending a quote request.",
     sending: "Sending...",
@@ -212,7 +201,7 @@ const en = {
     notSent: "Your message could not be sent.",
     notSentConnection: "Your message could not be sent. Please check your connection.",
     submitQuote: "Send Quote Request",
-    submitNewsletter: "Join Newsletter",
+    submitNewsletter: "Join the Newsletter",
     submitContact: "Send Inquiry",
     copied: "Copied",
     copy: "Copy summary",
@@ -220,8 +209,8 @@ const en = {
     quoteInstead: "Browse the collections",
     optional: "(optional)",
     phoneForContact: "Phone / WhatsApp number",
-    lineId: "Line ID",
-    lineIdPlaceholder: "Your Line ID",
+    lineId: "LINE ID",
+    lineIdPlaceholder: "Your LINE ID",
     // Keyed by the stable "code" the inquiry API returns; the API's English
     // message is never shown.
     errors: {
@@ -229,7 +218,7 @@ const en = {
       email_required: "Please enter your email address.",
       email_invalid: "Please enter a valid email address.",
       phone_required: "Please enter a phone or WhatsApp number so we can reach you.",
-      line_id_required: "Please enter your Line ID so we can reach you.",
+      line_id_required: "Please enter your LINE ID so we can reach you.",
       kind_unsupported: "This form could not be recognised. Please reload the page and try again.",
       rate_limited: "Too many messages from this address. Please try again later.",
       service_unavailable: "Sending is unavailable right now. Please try again later or contact us directly.",
@@ -280,9 +269,9 @@ const en = {
     pauseShort: "Pause"
   },
   bestSeller: {
-    heading: "Best Seller",
-    label: "Best Seller",
-    listLabel: "Best seller products"
+    heading: "Best Sellers",
+    label: "Best Sellers",
+    listLabel: "Best-selling pieces"
   }
 };
 
@@ -325,18 +314,8 @@ const th = {
           { href: "/collections", label: "คอลเลกชัน" }
         ]
       },
-      {
-        label: "พร้อมส่ง",
-        items: [
-          { href: "/ready-to-ship", label: "พร้อมส่ง" }
-        ]
-      },
-      {
-        label: "ขายส่ง",
-        items: [
-          { href: "/wholesale", label: "ขายส่ง" }
-        ]
-      },
+      { href: "/ready-to-ship", label: "พร้อมส่ง" },
+      { href: "/wholesale", label: "ขายส่ง" },
       {
         label: "บริการของเรา",
         items: [
@@ -475,7 +454,7 @@ const th = {
       quote: {
         status: "ส่งคำขอใบเสนอราคาถึงห้องทำงาน Maris แล้ว",
         title: "เราได้รับคำขอใบเสนอราคาของคุณแล้ว",
-        body: "ทีมงานจะตรวจสอบความพร้อมของผลงานที่คุณเลือก และตอบกลับพร้อมแนวทางราคา"
+        body: "ทีมงานจะตรวจสอบความพร้อมของผลงานที่คุณเลือก และแจ้งข้อมูลราคาให้คุณทราบ"
       },
       newsletter: {
         status: "ส่งข้อมูลของคุณถึงห้องทำงาน Maris แล้ว",
@@ -485,7 +464,7 @@ const th = {
     },
     failure: {
       title: "ส่งข้อความไม่สำเร็จ",
-      body: "ข้อความของคุณยังไม่ถึงห้องทำงาน โปรดคัดลอกสรุปด้านล่างแล้วส่งผ่าน Line อีเมล หรือโทรศัพท์ แล้วเราจะดำเนินการต่อให้"
+      body: "ข้อความของคุณยังไม่ถึงห้องทำงาน โปรดคัดลอกสรุปด้านล่างแล้วส่งทาง LINE อีเมล หรือโทรศัพท์ แล้วเราจะดำเนินการต่อให้"
     },
     selectPiece: "โปรดเลือกผลงานอย่างน้อยหนึ่งชิ้นก่อนส่งคำขอใบเสนอราคา",
     sending: "กำลังส่ง...",
@@ -502,14 +481,14 @@ const th = {
     quoteInstead: "ดูคอลเลกชัน",
     optional: "(ไม่บังคับ)",
     phoneForContact: "เบอร์โทรศัพท์ / WhatsApp",
-    lineId: "Line ID",
-    lineIdPlaceholder: "Line ID ของคุณ",
+    lineId: "LINE ID",
+    lineIdPlaceholder: "LINE ID ของคุณ",
     errors: {
       name_required: "โปรดกรอกชื่อของคุณ",
       email_required: "โปรดกรอกอีเมลของคุณ",
       email_invalid: "โปรดกรอกอีเมลให้ถูกต้อง",
       phone_required: "โปรดกรอกเบอร์โทรศัพท์หรือ WhatsApp เพื่อให้เราติดต่อกลับได้",
-      line_id_required: "โปรดกรอก Line ID เพื่อให้เราติดต่อกลับได้",
+      line_id_required: "โปรดกรอก LINE ID เพื่อให้เราติดต่อกลับได้",
       kind_unsupported: "ไม่รู้จักแบบฟอร์มนี้ โปรดโหลดหน้าใหม่แล้วลองอีกครั้ง",
       rate_limited: "ส่งข้อความจากที่อยู่นี้บ่อยเกินไป โปรดลองอีกครั้งภายหลัง",
       service_unavailable: "ขณะนี้ยังส่งข้อความไม่ได้ โปรดลองอีกครั้งภายหลังหรือติดต่อเราโดยตรง",

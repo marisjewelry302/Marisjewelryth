@@ -11,11 +11,11 @@ export const staticPages = {
     title: "About Us",
     eyebrow: "Family Craft, Modern Spirit",
     lead: "Maris Jewelry was born from a family rooted in jewelry craftsmanship, where knowledge, technique, and a love for fine detail have been passed down through generations.",
-    description: "Learn about Maris Jewelry, a family-rooted fine jewelry brand shaped by more than 40 years of craftsmanship and a modern new-generation point of view.",
+    description: "Learn about Maris Jewelry, a family-rooted fine jewelry brand shaped by more than 40 years of craftsmanship and a fresh perspective from a new generation.",
     features: [
       { title: "Family heritage", text: "Our story begins with a family background in jewelry, carrying forward skill, standards, and an eye for detail from one generation to the next." },
       { title: "40+ years of craftsmanship", text: "Behind Maris is hands-on experience from skilled artisans who understand proportion, finishing, setting, and the quiet discipline behind fine jewelry." },
-      { title: "Modern young generation", text: "Maris brings that foundation into a fresh lifestyle direction: refined, current, wearable, and thoughtfully in tune with today's style." }
+      { title: "A new generation", text: "Maris brings that foundation into a fresh lifestyle direction: refined, current, wearable, and thoughtfully in tune with today's style." }
     ],
     detail: {
       title: "What Maris stands for",
@@ -43,7 +43,7 @@ export const staticPages = {
     title: "Our Service",
     eyebrow: "Our Expertise",
     layout: "wide",
-    lead: "A guided custom jewelry process, from first sketch to CAD approval, casting, setting, finishing, and careful handover.",
+    lead: "A guided custom jewelry process, from the first sketch to CAD approval, casting, setting, finishing, and careful handover.",
     description: "Explore the Maris Jewelry custom service workflow, from pencil sketch and MatrixGold CAD design to casting, finishing, diamond setting, and final packaging.",
     heroImages: [
       {
@@ -123,7 +123,7 @@ export const staticPages = {
       title: "After your piece is delivered",
       items: [
         { title: "Lifelong cleaning service", text: "We clean and care for your piece for as long as Maris Jewelry remains in business." },
-        { title: "Ask the atelier", text: "Other after-care, such as inspection or adjustment, is confirmed with the atelier when you enquire." }
+        { title: "Ask the atelier", text: "Ask the atelier about other aftercare services, such as inspections or adjustments." }
       ]
     },
     note: "Custom orders are confirmed directly before production. Final timing, material details, stone availability, and quotation depend on the approved brief.",
@@ -136,7 +136,7 @@ export const staticPages = {
     introAction: true,
     title: "OEM Jewelry Service",
     eyebrow: "Our Expertise",
-    lead: "Prepared for brands, boutiques, and project-based clients who need jewelry development and production support under their own direction.",
+    lead: "Prepared for brands, boutiques, and project-based clients who need jewelry development and production support to bring their own designs to life.",
     description: "Learn how Maris Jewelry supports OEM development, sampling, private-label programs, and production planning.",
     features: [
       { title: "Product development", text: "Start from a sketch, reference image, CAD direction, or sample revision and shape it into a production-ready design." },
@@ -158,7 +158,7 @@ export const staticPages = {
   shipping: {
     title: "Shipping",
     eyebrow: "Client Care",
-    lead: "Shipping details depend on item availability, sizing, production timing, and destination. Maris Jewelry confirms timing before final order commitment.",
+    lead: "Shipping details depend on item availability, sizing, production timing, and destination. Maris Jewelry confirms timing before you confirm your order.",
     description: "Read Maris Jewelry shipping guidance for availability, timing, and delivery planning.",
     policySections: [
       { id: "worldwide-shipment", title: "Worldwide shipment", text: "We ship worldwide. The destination, carrier, and delivery window are confirmed with you before the order is finalized, and every piece is carefully packed for the journey." },
@@ -168,7 +168,7 @@ export const staticPages = {
     ],
     actions: [
       { href: "/contact-us", label: "Ask about delivery" },
-      { href: "/returns", label: "Read returns" }
+      { href: "/returns", label: "Read our returns policy" }
     ]
   },
   returns: {
@@ -179,7 +179,7 @@ export const staticPages = {
     policySections: [
       { id: "ready-pieces", title: "Ready pieces", text: "Return eligibility for ready pieces is reviewed case by case and may depend on condition, timing, packaging, and whether the item has been worn." },
       { id: "custom-and-resized", title: "Custom and resized pieces", text: "Made-to-order, engraved, resized, or customized items are usually final sale once production or alteration has begun." },
-      { id: "contact-quickly", title: "Contact quickly", text: "If something is incorrect or damaged on arrival, contact Maris Jewelry as soon as possible with photos and order details so we can review the case." }
+      { id: "contact-quickly", title: "Contact us promptly", text: "If something is incorrect or damaged on arrival, contact Maris Jewelry as soon as possible with photos and order details so we can review the case." }
     ],
     actions: [
       { href: "/contact-us", label: "Contact support" },

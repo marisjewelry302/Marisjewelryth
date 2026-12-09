@@ -55,7 +55,7 @@ async function getCollectionGroups() {
 }
 
 export default async function CollectionsPageView({ locale = "en" }) {
-  const copy = uiText[locale === THAI_LOCALE ? "th" : "en"].collectionsPage;
+  const { collectionsPage: copy, catalogue } = uiText[locale === THAI_LOCALE ? "th" : "en"];
   const groups = await getCollectionGroups();
 
   return (
@@ -83,7 +83,7 @@ export default async function CollectionsPageView({ locale = "en" }) {
               <section key={group.slug} id={group.slug} className={styles.group} aria-labelledby={`${group.slug}-title`}>
                 <header className={styles.groupHeader}>
                   <h2 id={`${group.slug}-title`}>{group.title}</h2>
-                  <p>{fill(copy.count, { count: group.products.length })}</p>
+                  <p>{group.products.length} {group.products.length === 1 ? catalogue.piece : catalogue.pieces}</p>
                 </header>
                 <div className="products">
                   {group.products.map((product, index) => (
