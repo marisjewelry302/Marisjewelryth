@@ -115,6 +115,23 @@ const nextConfig = {
         permanent: true
       },
       {
+        source: "/en",
+        destination: "/",
+        permanent: true
+      },
+      // These catalogue pieces were relisted under updated SKU slugs.
+      ...[
+        ["sr-0019-er", "sr-0019-sg"],
+        ["sr-0045-er", "sr-0045-sg"],
+        ["sr-0063", "sr-0063-wb"],
+        ["sr-0095", "sr-0095-ws"],
+        ["sr-0103-wb", "sr-0103-sg"]
+      ].flatMap(([previousSlug, currentSlug]) => ["", "/th"].map((prefix) => ({
+        source: `${prefix}/product/${previousSlug}`,
+        destination: `${prefix}/product/${currentSlug}`,
+        permanent: true
+      }))),
+      {
         source: "/404.html",
         destination: "/",
         permanent: false
