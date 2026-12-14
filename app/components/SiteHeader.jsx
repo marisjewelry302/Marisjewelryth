@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useLocale } from "../hooks/useLocale";
-import { THAI_LOCALE, hasThaiVersion, localizePath, stripLocale } from "../lib/i18n";
+import { LOCALE_COOKIE, THAI_LOCALE, hasThaiVersion, localizePath, stripLocale } from "../lib/i18n";
 import { SOCIAL_LINKS } from "../lib/social-links";
 
 const BAG_KEY = "marisShoppingBag";
@@ -348,6 +348,8 @@ export default function SiteHeader() {
   function refreshLanguageHref(event) {
     // Read the address at click time so a query changed without a route change is kept too.
     event.currentTarget.href = `${languageSwitch.href}${window.location.search}${window.location.hash}`;
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${LOCALE_COOKIE}=${languageSwitch.lang}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
   }
 
   function isCurrent(href) {

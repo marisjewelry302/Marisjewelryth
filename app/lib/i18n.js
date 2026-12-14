@@ -9,6 +9,7 @@
 export const DEFAULT_LOCALE = "en";
 export const THAI_LOCALE = "th";
 export const THAI_PREFIX = "/th";
+export const LOCALE_COOKIE = "maris_locale";
 
 export const TRANSLATED_ROUTES = [
   "/",
