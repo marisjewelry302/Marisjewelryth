@@ -36,7 +36,7 @@ export const TRANSLATED_ROUTES = [
 ];
 
 // Dynamic sections: every path below these roots has a Thai counterpart.
-const TRANSLATED_PREFIXES = ["/category/", "/product/", "/journal/", "/contact-order/"];
+const TRANSLATED_PREFIXES = ["/category/", "/product/", "/journal/", "/contact-order/", "/ready-to-ship/category/", "/ready-to-ship/product/"];
 
 export function getLocale(pathname) {
   const path = String(pathname || "");

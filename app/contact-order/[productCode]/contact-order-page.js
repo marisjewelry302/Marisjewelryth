@@ -8,6 +8,7 @@ import {
   groupProductImagesByMetal
 } from "../../lib/product-display.js";
 import { buildPageMetadata } from "../../lib/seo";
+import { getReadyToShipProductPath } from "../../lib/ready-to-ship-catalogue";
 import { uiText } from "../../lib/ui-text";
 
 // The product page links here with the metal the shopper was viewing, so the
@@ -73,16 +74,17 @@ export async function buildOrderMetadata({ params, locale = "en" }) {
 
 export default async function ContactOrderPageView({ params, searchParams }) {
   const { productCode } = await params;
-  const { metal } = await searchParams;
+  const { metal, source } = await searchParams;
   const decodedProductCode = decodeProductCodeParam(productCode);
   const metalKey = METAL_OPTION_CODES[metal] ? metal : "";
   const product = await readOrderedProduct(decodedProductCode);
+  const productPath = source === "ready-to-ship" ? getReadyToShipProductPath : getPublicProductPath;
 
   return (
     <CustomOrderForm
       productCode={decodedProductCode}
       productImage={pickProductImage(product, metalKey)}
-      productPath={product ? getPublicProductPath(product) : ""}
+      productPath={product ? productPath(product) : ""}
       initialMetal={product && metalKey ? METAL_OPTION_CODES[metalKey] : ""}
     />
   );

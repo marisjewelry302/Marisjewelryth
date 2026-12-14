@@ -19,6 +19,7 @@ export {
   readPublicBestSellerProducts,
   readPublicCatalogueProducts,
   readPublicProductBySlug,
+  readReadyToShipProductBySlug,
   readReadyToShipProducts,
   readRelatedPublicProducts,
   updateAdminBestSellerSettings,

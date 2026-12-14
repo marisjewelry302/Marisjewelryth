@@ -15,7 +15,8 @@ import {
   getPublicProductPath
 } from "./product-display";
 import { localizePriceLabel } from "./i18n";
-import { formatReadyToShipPrice, getReadyToShipCenterStoneNote } from "./ready-to-ship-pricing";
+import { getReadyToShipProductPath, READY_TO_SHIP_PATH } from "./ready-to-ship-catalogue";
+import { formatReadyToShipPrice, getReadyToShipCenterStoneNote, getReadyToShipPrice } from "./ready-to-ship-pricing";
 
 export const BAG_KEY = "marisShoppingBag";
 export const BAG_OWNER_KEY = "marisShoppingBagOwner";
@@ -53,7 +54,11 @@ export function normalizeBag(items) {
     }
 
     seen.add(id);
-    normalized.push({ ...item, id, quantity: clampQuantity(item.quantity) });
+    const normalizedItem = { ...item, id, quantity: clampQuantity(item.quantity) };
+    if (item.readyToShipPricing && typeof item.href === "string" && item.href.startsWith("/product/")) {
+      normalizedItem.href = `${READY_TO_SHIP_PATH}${item.href}`;
+    }
+    normalized.push(normalizedItem);
   }
 
   return normalized;
@@ -288,6 +293,19 @@ export function createBagItem(product, collection) {
     priceLabel: product.basePrice === null ? "Price on request" : `${Number(product.basePrice).toLocaleString()} THB`,
     quantity: 1,
     addedAt: new Date().toISOString()
+  };
+}
+
+export function createReadyToShipBagItem(product, collection) {
+  return {
+    ...createBagItem(product, collection),
+    href: getReadyToShipProductPath(product),
+    readyToShipPricing: {
+      usd: getReadyToShipPrice(product, "en") ?? null,
+      thb: getReadyToShipPrice(product, "th") ?? null,
+      excludesCenterStone: product.readyToShipExcludesCenterStone,
+      confirmCenterStone: product.readyToShipConfirmCenterStone
+    }
   };
 }
 

@@ -47,6 +47,27 @@
   min-width: 740px;
 }
 
+.listControls nav {
+  justify-content: flex-start;
+  padding-inline: 0;
+  margin-bottom: 16px;
+}
+
+.search {
+  grid-template-columns: minmax(0, 320px) auto auto;
+  justify-content: start;
+}
+
+@media (max-width: 600px) {
+  .search {
+    grid-template-columns: auto auto;
+  }
+
+  .search label {
+    grid-column: 1 / -1;
+  }
+}
+
 .table tbody th {
   text-align: left;
   font-weight: 600;

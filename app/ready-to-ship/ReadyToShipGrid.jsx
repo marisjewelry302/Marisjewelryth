@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 import { useCustomerSession } from "../hooks/useCustomerSession";
 import { useShopLocale } from "../hooks/useShopLocale";
-import { BAG_CHANGE_EVENT, createBagItem, getBagIdForProduct, readBag, updateBag } from "../lib/bag-store";
+import { BAG_CHANGE_EVENT, createReadyToShipBagItem, getBagIdForProduct, readBag, updateBag } from "../lib/bag-store";
 import { fill } from "../lib/i18n";
 import { isOptimizableImageSrc } from "../lib/image-source";
 import {
@@ -17,9 +17,9 @@ import {
 import {
   formatPublicProductCode,
   getPublicProductAltText,
-  getPublicProductDisplayName,
-  getPublicProductPath
+  getPublicProductDisplayName
 } from "../lib/product-display";
+import { getReadyToShipProductPath } from "../lib/ready-to-ship-catalogue";
 import { shopEn } from "../lib/ui-text-shop";
 import CatalogueEmptyLinks from "../components/CatalogueEmptyLinks";
 import styles from "./ready-to-ship.module.css";
@@ -39,7 +39,7 @@ function getDiscountPercent(price, compareAtPrice) {
   return Math.round(((was - now) / was) * 100);
 }
 
-export default function ReadyToShipGrid({ products, loadFailed = false }) {
+export default function ReadyToShipGrid({ products, loadFailed = false, categoryPage = false }) {
   const { locale, t, href: localHref } = useShopLocale();
   const copy = t.readyToShip;
   const { customer } = useCustomerSession();
@@ -60,15 +60,7 @@ export default function ReadyToShipGrid({ products, loadFailed = false }) {
   function toggleBag(product) {
     const id = getBagIdForProduct(product);
 
-    const item = {
-      ...createBagItem(product, shopEn.readyToShip.title),
-      readyToShipPricing: {
-        usd: getReadyToShipPrice(product, "en") ?? null,
-        thb: getReadyToShipPrice(product, "th") ?? null,
-        excludesCenterStone: product.readyToShipExcludesCenterStone,
-        confirmCenterStone: product.readyToShipConfirmCenterStone
-      }
-    };
+    const item = createReadyToShipBagItem(product, shopEn.readyToShip.title);
 
     updateBag((bag) => (
       bag.some((item) => item.id === id)
@@ -80,7 +72,7 @@ export default function ReadyToShipGrid({ products, loadFailed = false }) {
   if (!products.length) {
     return (
       <div className={styles.empty}>
-        <p>{loadFailed ? copy.unavailable : copy.empty}</p>
+        <p>{loadFailed ? copy.unavailable : categoryPage ? copy.categoryEmpty : copy.empty}</p>
         <CatalogueEmptyLinks
           links={[
             { href: "/collections", label: t.catalogue.emptyLinks.collections },
@@ -118,7 +110,7 @@ export default function ReadyToShipGrid({ products, loadFailed = false }) {
             <li key={product.id || product.sku} className={styles.card}>
               <Link
                 className={styles.imageLink}
-                href={localHref(getPublicProductPath(product))}
+                href={localHref(getReadyToShipProductPath(product))}
                 aria-label={fill(copy.view, { code: product.sku })}
               >
                 <Image

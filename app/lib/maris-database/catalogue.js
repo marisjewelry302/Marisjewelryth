@@ -158,8 +158,6 @@ const PUBLIC_CATALOGUE_SELECT = `
 // the public catalogue API leave it out.
 const PUBLIC_PRODUCT_DETAIL_SELECT = `
   gem_report,
-  ready_to_ship,
-  ready_to_ship_excludes_center_stone,
   ${PUBLIC_CATALOGUE_SELECT}
 `;
 
@@ -647,6 +645,22 @@ const READY_TO_SHIP_SELECT = `
   reserved_quantity
 `;
 
+function selectAvailableReadyToShip(supabase) {
+  return supabase.from("products").select(READY_TO_SHIP_SELECT)
+    .eq("status", "active")
+    .eq("ready_to_ship", true)
+    .gt("stock_quantity", 0);
+}
+
+function normalizeReadyToShipProduct(row) {
+  return {
+    ...normalizePublicProduct(row),
+    ...readReadyToShipDetails(row),
+    compareAtPrice: parseMoneyAmount(row.compare_at_price),
+    availableQuantity: Math.max(0, (Number(row.stock_quantity) || 0) - (Number(row.reserved_quantity) || 0))
+  };
+}
+
 export async function readReadyToShipProducts({ env = process.env, client } = {}) {
   const config = getSupabaseAdminConfig(env);
 
@@ -656,12 +670,7 @@ export async function readReadyToShipProducts({ env = process.env, client } = {}
 
   const supabase = client || createSupabaseAdminClient(env);
   const { data, error } = await readCataloguePages(
-    () => supabase
-      .from("products")
-      .select(READY_TO_SHIP_SELECT)
-      .eq("status", "active")
-      .eq("ready_to_ship", true)
-      .gt("stock_quantity", 0)
+    () => selectAvailableReadyToShip(supabase)
       .order("updated_at", { ascending: false })
       .order("id"),
     null
@@ -672,21 +681,18 @@ export async function readReadyToShipProducts({ env = process.env, client } = {}
   }
 
   const products = (Array.isArray(data) ? data : [])
-    .map((row) => {
-      const compareAtPrice = row.compare_at_price === null || row.compare_at_price === undefined
-        ? null
-        : Number(row.compare_at_price);
-
-      return {
-        ...normalizePublicProduct(row),
-        ...readReadyToShipDetails(row),
-        compareAtPrice: Number.isFinite(compareAtPrice) ? compareAtPrice : null,
-        availableQuantity: Math.max(0, (Number(row.stock_quantity) || 0) - (Number(row.reserved_quantity) || 0))
-      };
-    })
+    .map(normalizeReadyToShipProduct)
     .filter((product) => product.availableQuantity > 0);
 
   return { status: products.length > 0 ? "ready" : "empty", products };
+}
+
+export async function readReadyToShipProductBySlug(slug, { env = process.env, client } = {}) {
+  if (!getSupabaseAdminConfig(env).isConfigured || !String(slug || "").trim()) return null;
+  const supabase = client || createSupabaseAdminClient(env);
+  const row = await findPublicProductRow(String(slug).trim(), () => selectAvailableReadyToShip(supabase));
+  const product = row ? normalizeReadyToShipProduct(row) : null;
+  return product?.availableQuantity > 0 ? product : null;
 }
 
 export async function readAdminBestSellerSettings({ env = process.env, client } = {}) {
@@ -816,19 +822,7 @@ export async function readPublicBestSellerProducts({ env = process.env, client, 
   };
 }
 
-export async function readPublicProductBySlug(slugOrSku, { env = process.env, client } = {}) {
-  const config = getSupabaseAdminConfig(env);
-  const normalized = String(slugOrSku || "").trim();
-
-  if (!config.isConfigured || !normalized) {
-    return {
-      source: "supabase",
-      status: "unavailable",
-      product: null
-    };
-  }
-
-  const supabase = client || createSupabaseAdminClient(env);
+async function findPublicProductRow(normalized, selectActiveProducts) {
   const slugCandidate = toPublicProductSlug(normalized);
   // A request can arrive as the stored slug, the SKU itself, or the SKU written
   // as a slug. Each spelling has to find the piece so no catalogue link 404s;
@@ -838,17 +832,10 @@ export async function readPublicProductBySlug(slugOrSku, { env = process.env, cl
     slugCandidate.replace(/-/g, " ").toUpperCase()
   ].filter(Boolean))];
 
-  function selectActiveProducts(narrow) {
-    return narrow(supabase
-      .from("products")
-      .select(PUBLIC_PRODUCT_DETAIL_SELECT)
-      .eq("status", "active"));
-  }
-
   let data = null;
 
   if (slugCandidate) {
-    const bySlug = await selectActiveProducts((query) => query.eq("slug", slugCandidate).limit(1).maybeSingle());
+    const bySlug = await selectActiveProducts().eq("slug", slugCandidate).limit(1).maybeSingle();
 
     if (bySlug.error) {
       throw new Error(bySlug.error.message || "Supabase product could not be loaded.");
@@ -858,7 +845,7 @@ export async function readPublicProductBySlug(slugOrSku, { env = process.env, cl
   }
 
   if (!data && skuCandidates.length) {
-    const bySku = await selectActiveProducts((query) => query.in("sku", skuCandidates).limit(1).maybeSingle());
+    const bySku = await selectActiveProducts().in("sku", skuCandidates).limit(1).maybeSingle();
 
     if (bySku.error) {
       throw new Error(bySku.error.message || "Supabase product could not be loaded.");
@@ -867,13 +854,27 @@ export async function readPublicProductBySlug(slugOrSku, { env = process.env, cl
     data = bySku.data;
   }
 
+  return data;
+}
+
+export async function readPublicProductBySlug(slugOrSku, { env = process.env, client } = {}) {
+  const config = getSupabaseAdminConfig(env);
+  const normalized = String(slugOrSku || "").trim();
+
+  if (!config.isConfigured || !normalized) {
+    return { source: "supabase", status: "unavailable", product: null };
+  }
+
+  const supabase = client || createSupabaseAdminClient(env);
+  const data = await findPublicProductRow(normalized, () => supabase
+    .from("products")
+    .select(PUBLIC_PRODUCT_DETAIL_SELECT)
+    .eq("status", "active"));
+
   return {
     source: "supabase",
     status: data ? "ready" : "not_found",
-    product: data ? {
-      ...normalizePublicProduct(data),
-      readyToShipExcludesCenterStone: data.ready_to_ship === true && data.ready_to_ship_excludes_center_stone === true
-    } : null
+    product: data ? normalizePublicProduct(data) : null
   };
 }
 

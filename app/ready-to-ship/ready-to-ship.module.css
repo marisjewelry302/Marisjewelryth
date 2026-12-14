@@ -1,5 +1,34 @@
 /* Ready to Ship grid. Palette and type come from the tokens in assets/css/style.css. */
 
+.categoryNav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 24px;
+  padding-inline: 16px;
+}
+
+.categoryNav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--maris-hairline);
+  color: var(--maris-ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.categoryNav a:hover {
+  border-color: var(--maris-teal);
+}
+
+.categoryNav a[aria-current="page"] {
+  background: var(--maris-teal);
+  color: var(--maris-white);
+}
+
 .section {
   width: 100%;
   max-width: 1440px;

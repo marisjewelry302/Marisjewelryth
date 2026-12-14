@@ -1,18 +1,26 @@
 import "../../assets/css/category.css";
+import { notFound } from "next/navigation";
 import ReadyToShipGrid from "./ReadyToShipGrid";
+import ReadyToShipNav from "./ReadyToShipNav";
 import JsonLd from "../components/JsonLd";
 import { THAI_LOCALE } from "../lib/i18n";
 import { readReadyToShipProducts } from "../lib/maris-database.js";
+import { getReadyToShipCategory, getReadyToShipCategoryPath, getReadyToShipProductCategory } from "../lib/ready-to-ship-catalogue";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "../lib/seo";
 import { uiText } from "../lib/ui-text";
 
-export function buildReadyToShipMetadata(locale = "en") {
-  const copy = uiText[locale === THAI_LOCALE ? "th" : "en"].readyToShip;
+export function buildReadyToShipMetadata(locale = "en", categoryKey) {
+  const copy = uiText[locale === THAI_LOCALE ? "th" : "en"];
+  const category = categoryKey ? getReadyToShipCategory(categoryKey) : null;
+  if (categoryKey && !category) notFound();
+  const collection = category ? copy.collections[category.collection] : null;
 
   return buildPageMetadata({
-    title: `${copy.title} | Maris Jewelry`,
-    description: copy.meta,
-    path: "/ready-to-ship",
+    title: collection
+      ? `${collection.title} · ${copy.readyToShip.title} | Maris Jewelry`
+      : `${copy.readyToShip.title} | Maris Jewelry`,
+    description: collection ? `${collection.title} · ${copy.readyToShip.meta}` : copy.readyToShip.meta,
+    path: getReadyToShipCategoryPath(category),
     locale
   });
 }
@@ -28,20 +36,29 @@ async function getReadyToShipProducts() {
   }
 }
 
-export default async function ReadyToShipPageView({ locale = "en" }) {
-  const copy = uiText[locale === THAI_LOCALE ? "th" : "en"].readyToShip;
+export default async function ReadyToShipPageView({ locale = "en", categoryKey }) {
+  const copy = uiText[locale === THAI_LOCALE ? "th" : "en"];
+  const category = categoryKey ? getReadyToShipCategory(categoryKey) : null;
+  if (categoryKey && !category) notFound();
+  const collection = category ? copy.collections[category.collection] : null;
   const { products, failed } = await getReadyToShipProducts();
+  const visible = category
+    ? products.filter((product) => getReadyToShipProductCategory(product)?.key === category.key)
+    : products;
+  const trail = [{ name: copy.readyToShip.title, path: getReadyToShipCategoryPath() }];
+  if (collection) trail.push({ name: collection.title, path: getReadyToShipCategoryPath(category) });
 
   return (
     <>
-      <JsonLd data={buildBreadcrumbJsonLd([{ name: copy.title, path: "/ready-to-ship" }], locale)} />
+      <JsonLd data={buildBreadcrumbJsonLd(trail, locale)} />
       <main id="main-content" className="category-page site-main">
         <section className="page-header">
-          <h1>{copy.title}</h1>
-          <p className="category-lead">{copy.lead}</p>
+          <h1>{collection ? `${collection.title} · ${copy.readyToShip.title}` : copy.readyToShip.title}</h1>
+          <p className="category-lead">{copy.readyToShip.lead}</p>
         </section>
 
-        <ReadyToShipGrid products={products} loadFailed={failed} />
+        <ReadyToShipNav locale={locale} category={category} />
+        <ReadyToShipGrid products={visible} loadFailed={failed} categoryPage={Boolean(category)} />
       </main>
     </>
   );

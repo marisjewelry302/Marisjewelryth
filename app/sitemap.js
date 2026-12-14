@@ -3,6 +3,7 @@ import { COLLECTION_ORDER } from "./lib/collections";
 import { journalArticles } from "./lib/journal-data";
 import { readPublicCatalogueProducts } from "./lib/maris-database";
 import { getPublicProductPath } from "./lib/product-display.js";
+import { getReadyToShipCategoryPath, READY_TO_SHIP_CATEGORIES } from "./lib/ready-to-ship-catalogue";
 import { THAI_LOCALE, hasThaiVersion, localizePath } from "./lib/i18n";
 import { absoluteUrl } from "./lib/seo";
 
@@ -56,6 +57,7 @@ export default async function sitemap() {
   // report a fixed date Google would learn to ignore.
   return [
     ...staticRoutes.flatMap((route) => withLanguages(`/${route}`)),
+    ...READY_TO_SHIP_CATEGORIES.flatMap((category) => withLanguages(getReadyToShipCategoryPath(category))),
     ...COLLECTION_ORDER.flatMap((collection) => withLanguages(`/category/${collection}`)),
     ...journalArticles.flatMap((article) => withLanguages(`/journal/${article.slug}`)),
     ...products.flatMap((product) => withLanguages(

@@ -58,13 +58,16 @@ export function ProductMetalSelector({ metals }) {
 
 // Carries the metal being viewed to the order form, which shows that metal's
 // photo and pre-selects it. A piece with one metal needs no parameter.
-export function ProductContactLink({ productCode, hasMetalChoice, className, children }) {
+export function ProductContactLink({ productCode, hasMetalChoice, readyToShip = false, className, children }) {
   const { selectedKey } = useProductMetal();
   const { href } = useShopLocale();
-  const metalQuery = hasMetalChoice && selectedKey ? `?metal=${encodeURIComponent(selectedKey)}` : "";
+  const params = new URLSearchParams();
+  if (hasMetalChoice && selectedKey) params.set("metal", selectedKey);
+  if (readyToShip) params.set("source", "ready-to-ship");
+  const query = params.size ? `?${params}` : "";
 
   return (
-    <a className={className} href={href(`/contact-order/${encodeURIComponent(productCode)}${metalQuery}`)}>
+    <a className={className} href={href(`/contact-order/${encodeURIComponent(productCode)}${query}`)}>
       {children}
     </a>
   );
