@@ -8,12 +8,13 @@ import {
   MAX_BAG_QUANTITY,
   clampQuantity,
   getBagItemDetails,
+  getBagItemPriceLabel,
   normalizeBag,
   readBag,
   syncBagWithAccount,
   updateBag
 } from "../lib/bag-store";
-import { fill, localizePriceLabel } from "../lib/i18n";
+import { fill } from "../lib/i18n";
 import { localizeCollectionName } from "../lib/ui-text-shop";
 import { isOptimizableImageSrc } from "../lib/image-source";
 
@@ -143,7 +144,7 @@ export default function ShoppingBagClient() {
                       {getBagItemDetails(item, b.kinds).map((detail) => (
                         <p key={detail}>{detail}</p>
                       ))}
-                      <p className="bag-price">{localizePriceLabel(item.priceLabel || "Price on request", locale)}</p>
+                      <p className="bag-price">{getBagItemPriceLabel(item, locale)}</p>
                     </div>
                     <div className="bag-controls">
                       <div className="bag-qty">

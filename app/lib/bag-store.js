@@ -14,6 +14,8 @@ import {
   getPublicProductKind,
   getPublicProductPath
 } from "./product-display";
+import { localizePriceLabel } from "./i18n";
+import { formatReadyToShipPrice, getReadyToShipCenterStoneNote } from "./ready-to-ship-pricing";
 
 export const BAG_KEY = "marisShoppingBag";
 export const BAG_OWNER_KEY = "marisShoppingBagOwner";
@@ -310,4 +312,16 @@ export function getBagItemDetails(item, kindLabels = {}) {
   }
 
   return details;
+}
+
+export function getBagItemPriceLabel(item, locale) {
+  if (!item.readyToShipPricing) {
+    return localizePriceLabel(item.priceLabel || "Price on request", locale);
+  }
+
+  const { usd, thb } = item.readyToShipPricing;
+  const value = locale === "th" ? thb : usd;
+  const price = formatReadyToShipPrice(value, locale);
+  const note = getReadyToShipCenterStoneNote(locale, item.readyToShipPricing);
+  return note && value != null ? `${price} · ${note}` : price;
 }

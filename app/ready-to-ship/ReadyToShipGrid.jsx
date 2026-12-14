@@ -7,9 +7,13 @@ import { useEffect, useState } from "react";
 import { useCustomerSession } from "../hooks/useCustomerSession";
 import { useShopLocale } from "../hooks/useShopLocale";
 import { BAG_CHANGE_EVENT, createBagItem, getBagIdForProduct, readBag, updateBag } from "../lib/bag-store";
-import { formatProductPrice } from "../lib/collections";
 import { fill } from "../lib/i18n";
 import { isOptimizableImageSrc } from "../lib/image-source";
+import {
+  formatReadyToShipPrice,
+  getReadyToShipCenterStoneNote,
+  getReadyToShipPrice
+} from "../lib/ready-to-ship-pricing";
 import {
   formatPublicProductCode,
   getPublicProductAltText,
@@ -24,9 +28,9 @@ const FALLBACK_IMAGE = "/assets/images/logo.png";
 // The first row is the only part that can sit in the opening viewport.
 const ABOVE_FOLD_COUNT = 4;
 
-function getDiscountPercent(product) {
-  const now = Number(product.basePrice);
-  const was = Number(product.compareAtPrice);
+function getDiscountPercent(price, compareAtPrice) {
+  const now = Number(price);
+  const was = Number(compareAtPrice);
 
   if (!Number.isFinite(now) || !Number.isFinite(was) || was <= now || now <= 0) {
     return 0;
@@ -56,12 +60,20 @@ export default function ReadyToShipGrid({ products, loadFailed = false }) {
   function toggleBag(product) {
     const id = getBagIdForProduct(product);
 
-    // The bag and order flow read base_price, which is the price after discount.
-    // The collection is stored in English so it reads the same in either language.
+    const item = {
+      ...createBagItem(product, shopEn.readyToShip.title),
+      readyToShipPricing: {
+        usd: getReadyToShipPrice(product, "en") ?? null,
+        thb: getReadyToShipPrice(product, "th") ?? null,
+        excludesCenterStone: product.readyToShipExcludesCenterStone,
+        confirmCenterStone: product.readyToShipConfirmCenterStone
+      }
+    };
+
     updateBag((bag) => (
       bag.some((item) => item.id === id)
         ? bag.filter((item) => item.id !== id)
-        : [createBagItem(product, shopEn.readyToShip.title), ...bag]
+        : [item, ...bag]
     ), { customerId: customer?.id || "" });
   }
 
@@ -91,7 +103,15 @@ export default function ReadyToShipGrid({ products, loadFailed = false }) {
           const code = formatPublicProductCode(product.sku);
           const name = getPublicProductDisplayName(product, t.bag.kinds);
           const image = String(product.primaryImageUrl || product.coverImageUrl || "").trim() || FALLBACK_IMAGE;
-          const percent = getDiscountPercent(product);
+          const price = getReadyToShipPrice(product, locale);
+          const compareAtPrice = locale === "th" && product.readyToShipPriceThb == null
+            ? product.compareAtPrice
+            : null;
+          const percent = getDiscountPercent(price, compareAtPrice);
+          const centerStoneNote = getReadyToShipCenterStoneNote(locale, {
+            excludesCenterStone: product.readyToShipExcludesCenterStone,
+            confirmCenterStone: product.readyToShipConfirmCenterStone
+          });
           const inBag = bagIds.includes(getBagIdForProduct(product));
 
           return (
@@ -118,14 +138,23 @@ export default function ReadyToShipGrid({ products, loadFailed = false }) {
                 <p className={styles.name}>{name}</p>
                 <p className={styles.price}>
                   <span className="sr-only">{copy.nowLabel}: </span>
-                  <strong className={styles.now}>{formatProductPrice(product.basePrice, locale)}</strong>
+                  <strong className={styles.now}>{formatReadyToShipPrice(price, locale)}</strong>
                   {percent ? (
                     <>
                       <span className="sr-only"> {copy.wasLabel}: </span>
-                      <del className={styles.was}>{formatProductPrice(product.compareAtPrice, locale)}</del>
+                      <del className={styles.was}>{formatReadyToShipPrice(compareAtPrice, locale)}</del>
                     </>
                   ) : null}
                 </p>
+                {centerStoneNote && price != null && (
+                  <p className={styles.name}>{centerStoneNote}</p>
+                )}
+                {product.readyToShipDescription && (
+                  <details className={styles.name}>
+                    <summary>{copy.specifications}</summary>
+                    <p>{product.readyToShipDescription}</p>
+                  </details>
+                )}
               </div>
               <button
                 type="button"

@@ -7,8 +7,8 @@ import { useSearchParams } from "next/navigation";
 import ContactMethodFields from "../components/ContactMethodFields";
 import LeadForm from "../components/LeadForm";
 import { useShopLocale } from "../hooks/useShopLocale";
-import { getBagItemDetails, readBag } from "../lib/bag-store";
-import { fill, localizePriceLabel } from "../lib/i18n";
+import { getBagItemDetails, getBagItemPriceLabel, readBag } from "../lib/bag-store";
+import { fill } from "../lib/i18n";
 import { localizeCollectionName, shopEn } from "../lib/ui-text-shop";
 import { baseText } from "../lib/ui-text-base";
 
@@ -156,7 +156,7 @@ export default function RequestQuoteClient() {
                   </div>
                   <div className="selected-piece-meta">
                     <span>{q.qtyLabel}: {Number(item.quantity) || 1}</span>
-                    <span>{localizePriceLabel(item.priceLabel || "Price on request", locale)}</span>
+                    <span>{getBagItemPriceLabel(item, locale)}</span>
                     <a href={localHref(item.href || "/category/engagement-ring")}>{q.viewDetails}</a>
                   </div>
                 </article>

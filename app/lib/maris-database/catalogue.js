@@ -25,6 +25,54 @@ const BEST_SELLER_SLOT_LIMIT = 7;
 
 const CATALOGUE_PAGE_SIZE = 500;
 
+const READY_TO_SHIP_DETAILS_SELECT = `
+  ready_to_ship_price_usd,
+  ready_to_ship_price_thb,
+  ready_to_ship_description,
+  ready_to_ship_excludes_center_stone
+`;
+
+function readReadyToShipDetails(row) {
+  return {
+    readyToShipPriceUsd: parseMoneyAmount(row.ready_to_ship_price_usd),
+    readyToShipPriceThb: parseMoneyAmount(row.ready_to_ship_price_thb),
+    readyToShipDescription: row.ready_to_ship_description || "",
+    readyToShipExcludesCenterStone: row.ready_to_ship_excludes_center_stone === true,
+    readyToShipConfirmCenterStone: row.ready_to_ship_excludes_center_stone === null
+  };
+}
+
+function buildReadyToShipDetailsPayload(input) {
+  const payload = {};
+
+  for (const [field, column] of [
+    ["readyToShipPriceUsd", "ready_to_ship_price_usd"],
+    ["readyToShipPriceThb", "ready_to_ship_price_thb"]
+  ]) {
+    const value = input[field];
+    if (value === undefined) continue;
+
+    const text = String(value ?? "").trim();
+    if (text && (!/^\d{1,12}$/.test(text) || Number(text) <= 0)) {
+      throw Object.assign(new Error("Ready to Ship prices must be positive whole numbers (up to 12 digits)."), { status: 400 });
+    }
+
+    payload[column] = text ? Number(text) : null;
+  }
+
+  if (input.readyToShipDescription !== undefined) {
+    payload.ready_to_ship_description = cleanOptionalText(input.readyToShipDescription);
+  }
+
+  if (input.readyToShipExcludesCenterStone !== undefined) {
+    payload.ready_to_ship_excludes_center_stone = input.readyToShipExcludesCenterStone === null
+      ? null
+      : input.readyToShipExcludesCenterStone === true;
+  }
+
+  return payload;
+}
+
 const ADMIN_CATALOGUE_SELECT = `
   id,
   sku,
@@ -42,6 +90,7 @@ const ADMIN_CATALOGUE_SELECT = `
   base_price,
   compare_at_price,
   ready_to_ship,
+  ${READY_TO_SHIP_DETAILS_SELECT},
   cover_image_url,
   hover_image_url,
   video_url,
@@ -370,6 +419,7 @@ function normalizeProduct(row, storedStyleFinder) {
     basePrice: row.base_price === null || row.base_price === undefined ? null : Number(row.base_price),
     compareAtPrice: row.compare_at_price === null || row.compare_at_price === undefined ? null : Number(row.compare_at_price),
     readyToShip: row.ready_to_ship === true,
+    ...readReadyToShipDetails(row),
     stockQuantity: Number(row.stock_quantity) || 0,
     reservedQuantity: Number(row.reserved_quantity) || 0,
     stockQty: Number(row.stock_quantity) || 0,
@@ -586,6 +636,7 @@ export async function readPublicCatalogueProducts({ env = process.env, client, l
 // is active, flagged ready to ship, and has at least one unreserved unit.
 const READY_TO_SHIP_SELECT = `
   ${PUBLIC_CATALOGUE_SELECT},
+  ${READY_TO_SHIP_DETAILS_SELECT},
   compare_at_price,
   stock_quantity,
   reserved_quantity
@@ -623,6 +674,7 @@ export async function readReadyToShipProducts({ env = process.env, client } = {}
 
       return {
         ...normalizePublicProduct(row),
+        ...readReadyToShipDetails(row),
         compareAtPrice: Number.isFinite(compareAtPrice) ? compareAtPrice : null,
         availableQuantity: Math.max(0, (Number(row.stock_quantity) || 0) - (Number(row.reserved_quantity) || 0))
       };
@@ -962,6 +1014,7 @@ export async function createAdminProduct(product, { env = process.env, client } 
     base_price: parseMoneyAmount(product.price) ?? null,
     compare_at_price: parseMoneyAmount(product.compareAtPrice) ?? null,
     ready_to_ship: product.readyToShip === true,
+    ...buildReadyToShipDetailsPayload(product),
     status,
     stock_quantity: Number(product.stockQty) || 0,
     reserved_quantity: Number(product.reservedQty) || 0,
@@ -1059,6 +1112,7 @@ export async function updateAdminProduct(productId, updates, { env = process.env
     base_price: updates.price === undefined ? undefined : parseMoneyAmount(updates.price),
     compare_at_price: updates.compareAtPrice === undefined ? undefined : parseMoneyAmount(updates.compareAtPrice),
     ready_to_ship: updates.readyToShip === undefined ? undefined : updates.readyToShip === true,
+    ...buildReadyToShipDetailsPayload(updates),
     status,
     stock_quantity: updates.stockQty !== undefined ? Number(updates.stockQty) : undefined,
     reserved_quantity: updates.reservedQty !== undefined ? Number(updates.reservedQty) : undefined,

@@ -3503,6 +3503,29 @@
           </label>
         </div>
 
+        <div class="modal-grid">
+          <label class="modal-label">
+            ${escapeHtml(t("modal.readyToShipPriceUsd"))}
+            <input class="modal-input" id="modal-field-ready-price-usd" type="number" min="1" max="999999999999" step="1">
+          </label>
+          <label class="modal-label">
+            ${escapeHtml(t("modal.readyToShipPriceThb"))}
+            <input class="modal-input" id="modal-field-ready-price-thb" type="number" min="1" max="999999999999" step="1">
+          </label>
+        </div>
+        <label class="modal-label">
+          ${escapeHtml(t("modal.readyToShipDescription"))}
+          <textarea class="modal-input" id="modal-field-ready-description" rows="3"></textarea>
+        </label>
+        <label class="modal-label">
+          ${escapeHtml(t("modal.readyToShipCenterStoneNote"))}
+          <select class="modal-select" id="modal-field-ready-excludes-center-stone">
+            <option value="none">${escapeHtml(t("modal.readyToShipNoCenterStoneNote"))}</option>
+            <option value="exclude">${escapeHtml(t("modal.readyToShipExcludesCenterStone"))}</option>
+            <option value="confirm">${escapeHtml(t("modal.readyToShipConfirmCenterStone"))}</option>
+          </select>
+        </label>
+
         <p class="modal-gallery-hint">${escapeHtml(t("modal.specsHint"))}</p>
         <div class="modal-grid">
           ${PRODUCT_SPEC_FIELDS.map(({ modalId, label, placeholder }) => `
@@ -3726,6 +3749,12 @@
     document.getElementById("modal-field-compare-price").value =
       product.compareAtPrice != null ? String(product.compareAtPrice) : "";
     document.getElementById("modal-field-ready-to-ship").value = product.readyToShip ? "yes" : "no";
+    document.getElementById("modal-field-ready-price-usd").value = product.readyToShipPriceUsd ?? "";
+    document.getElementById("modal-field-ready-price-thb").value = product.readyToShipPriceThb ?? "";
+    document.getElementById("modal-field-ready-description").value = product.readyToShipDescription || "";
+    document.getElementById("modal-field-ready-excludes-center-stone").value = product.readyToShipConfirmCenterStone
+      ? "confirm"
+      : (product.readyToShipExcludesCenterStone ? "exclude" : "none");
     document.getElementById("modal-field-description").value = product.description || "";
     PRODUCT_SPEC_FIELDS.forEach(({ key, modalId }) => {
       document.getElementById(modalId).value = product.specs?.[key] || "";
@@ -3813,6 +3842,14 @@
       const stockQty = Math.max(0, Number(document.getElementById("modal-field-stock").value) || 0);
       const compareAtPrice = document.getElementById("modal-field-compare-price").value.trim();
       const readyToShip = document.getElementById("modal-field-ready-to-ship").value === "yes";
+      const readyPriceUsd = document.getElementById("modal-field-ready-price-usd");
+      const readyPriceThb = document.getElementById("modal-field-ready-price-thb");
+
+      if (!readyPriceUsd.reportValidity() || !readyPriceThb.reportValidity()) return;
+
+      const readyToShipDescription = document.getElementById("modal-field-ready-description").value.trim();
+      const centerStoneNote = document.getElementById("modal-field-ready-excludes-center-stone").value;
+      const readyToShipExcludesCenterStone = centerStoneNote === "confirm" ? null : centerStoneNote === "exclude";
       const description = document.getElementById("modal-field-description").value.trim();
       const specs = Object.fromEntries(PRODUCT_SPEC_FIELDS.map(({ key, modalId }) => [
         key,
@@ -3852,6 +3889,10 @@
           price,
           compareAtPrice,
           readyToShip,
+          readyToShipPriceUsd: readyPriceUsd.value,
+          readyToShipPriceThb: readyPriceThb.value,
+          readyToShipDescription,
+          readyToShipExcludesCenterStone,
           ...(statusChanged ? { status: statusValue } : {}),
           stockQty,
           description,
