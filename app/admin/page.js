@@ -158,6 +158,7 @@ export default async function AdminPage() {
           <aside className="admin-sidebar" aria-label={t("page.navLabel")}>
             <button className="is-active" type="button" data-admin-tab="dashboard">{t("nav.dashboard")}</button>
             <button type="button" data-admin-tab="products">{t("nav.products")}</button>
+            <a href="/admin/ready-to-ship">{t("nav.readyToShip")}</a>
             <button type="button" data-admin-tab="best-seller">{t("nav.bestSeller")}</button>
             <button type="button" data-admin-tab="inventory">{t("nav.inventory")}</button>
             <button type="button" data-admin-tab="orders">{t("nav.orders")}</button>

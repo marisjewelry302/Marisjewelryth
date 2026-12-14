@@ -187,7 +187,7 @@ a {
   box-shadow: 0 20px 54px var(--maris-shadow);
 }
 
-.admin-sidebar button {
+.admin-sidebar :is(button, a) {
   min-height: 42px;
   padding: 0 12px;
   border: 0;
@@ -198,11 +198,17 @@ a {
   letter-spacing: 0.12em;
   text-align: left;
   text-transform: uppercase;
+  text-decoration: none;
   cursor: pointer;
 }
 
+.admin-sidebar a {
+  display: flex;
+  align-items: center;
+}
+
 .admin-sidebar button.is-active,
-.admin-sidebar button:hover {
+.admin-sidebar :is(button, a):hover {
   color: var(--maris-teal);
 }
 
@@ -1572,7 +1578,7 @@ td strong {
     scrollbar-width: thin;
   }
 
-  .admin-sidebar button {
+  .admin-sidebar :is(button, a) {
     min-height: 44px;
     padding: 0 14px;
     white-space: nowrap;

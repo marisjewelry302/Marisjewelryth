@@ -521,7 +521,7 @@ async function readStyleFinderByProductId(supabase, products) {
   return new Map(data.map(({ key, value }) => [key.slice(STYLE_FINDER_SETTING_PREFIX.length), value]));
 }
 
-export async function readAdminCatalogueProducts({ env = process.env, client, limit = null } = {}) {
+export async function readAdminCatalogueProducts({ env = process.env, client, limit = null, readyToShipOnly = false } = {}) {
   const config = getSupabaseAdminConfig(env);
 
   if (!config.isConfigured) {
@@ -536,11 +536,14 @@ export async function readAdminCatalogueProducts({ env = process.env, client, li
 
   const supabase = client || createSupabaseAdminClient(env);
   const { data, error } = await readCataloguePages(
-    () => supabase
-      .from("products")
-      .select(ADMIN_CATALOGUE_SELECT)
-      .order("updated_at", { ascending: false })
-      .order("id"),
+    () => {
+      const query = supabase
+        .from("products")
+        .select(ADMIN_CATALOGUE_SELECT)
+        .order("updated_at", { ascending: false })
+        .order("id");
+      return readyToShipOnly ? query.eq("ready_to_ship", true) : query;
+    },
     limit
   );
 

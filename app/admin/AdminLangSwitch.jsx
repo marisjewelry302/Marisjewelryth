@@ -13,7 +13,8 @@ export default function AdminLangSwitch({ lang, t, className = "" }) {
 }
 
 // Loads the script that makes the switch work (needs AdminI18nScript first).
-export async function AdminLangToggleScript() {
+export async function AdminLangToggleScript({ defer = false } = {}) {
   const src = await buildAdminScriptSrc("/assets/js/admin-lang-toggle.js");
+  if (defer) return <script src={src} defer />;
   return <Script src={src} strategy="afterInteractive" />;
 }
