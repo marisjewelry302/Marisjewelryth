@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { isOptimizableImageSrc } from "../../../lib/image-source";
-import { formatReadyToShipPrice, getReadyToShipPrice } from "../../../lib/ready-to-ship-pricing";
+import { formatReadyToShipPrice, getReadyToShipPrice, getReadyToShipStartingPriceNote } from "../../../lib/ready-to-ship-pricing";
 import ReadyAdminShell from "../ReadyAdminShell";
 import {
   centerStoneLabels,
@@ -22,6 +22,9 @@ export default async function ReadyAdminDetailsPage({ params, searchParams }) {
   const name = product.name || product.sku;
   const visibility = getReadyAdminVisibility(product);
   const image = product.primaryImageUrl;
+  const centerStoneNote = product.readyToShip && product.readyToShipExcludesCenterStone
+    ? getReadyToShipStartingPriceNote(lang)
+    : t(centerStoneLabels[getReadyAdminCenterStoneKey(product)]);
   const details = [
     [t("readyAdmin.visibility"), <span className={styles.badge} data-visible={visibility === "visible"}>{t(`readyAdmin.${visibility}`)}</span>],
     [t("readyAdmin.stock"), product.stockQuantity],
@@ -29,7 +32,7 @@ export default async function ReadyAdminDetailsPage({ params, searchParams }) {
     [t("readyAdmin.available"), getReadyAdminStock(product)],
     [t("modal.readyToShipPriceUsd"), formatReadyToShipPrice(getReadyToShipPrice(product, "en"), "en")],
     [t("modal.readyToShipPriceThb"), formatReadyToShipPrice(getReadyToShipPrice(product, "th"), "th")],
-    [t("modal.readyToShipCenterStoneNote"), t(centerStoneLabels[getReadyAdminCenterStoneKey(product)])],
+    [t("modal.readyToShipCenterStoneNote"), centerStoneNote],
     [t("modal.readyToShipDescription"), product.readyToShipDescription || t("common.notSpecified")]
   ];
 

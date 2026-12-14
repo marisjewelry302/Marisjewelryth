@@ -28,3 +28,9 @@ export function getReadyToShipCenterStoneNote(locale, { excludesCenterStone, con
     ? (locale === "th" ? "ราคานี้ไม่รวมเม็ดกลาง" : "Price excludes the center stone")
     : "";
 }
+
+export function getReadyToShipStartingPriceNote(locale) {
+  return locale === "th"
+    ? "ราคาเริ่มต้นไม่รวมเพชรยอด เลือกเพชรแล็บ (Lab-grown) หรือเพชรธรรมชาติ พร้อมระบุน้ำหนักกะรัตและไซส์แหวนได้ตอนขอใบเสนอราคา"
+    : "The starting price excludes the center diamond. Choose a lab-grown or natural diamond, carat weight, and ring size when requesting a quote.";
+}

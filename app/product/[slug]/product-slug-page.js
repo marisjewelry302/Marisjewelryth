@@ -31,6 +31,7 @@ import { uiText } from "../../lib/ui-text";
 import Image from "next/image";
 import { isOptimizableImageSrc } from "../../lib/image-source";
 import { formatGemCarat } from "../../lib/gem-report";
+import { getReadyToShipStartingPriceNote } from "../../lib/ready-to-ship-pricing";
 
 // Chat shortcuts under "Contact Maris to Order", for customers who would
 // rather message the shop than fill in the order form.
@@ -231,6 +232,9 @@ export async function ProductPageView({ params, locale = "en" }) {
               {/* Price and the order buttons come straight after the metal choice so
                   they sit above the fold on desktop, however long the spec block is. */}
               <p className="product-price" data-product-price>{formatPrice(product.basePrice, locale)}</p>
+              {product.readyToShipExcludesCenterStone && (
+                <p className="product-note">{getReadyToShipStartingPriceNote(locale)}</p>
+              )}
 
               <div className="product-actions">
                 <ProductContactLink

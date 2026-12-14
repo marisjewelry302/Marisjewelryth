@@ -158,6 +158,8 @@ const PUBLIC_CATALOGUE_SELECT = `
 // the public catalogue API leave it out.
 const PUBLIC_PRODUCT_DETAIL_SELECT = `
   gem_report,
+  ready_to_ship,
+  ready_to_ship_excludes_center_stone,
   ${PUBLIC_CATALOGUE_SELECT}
 `;
 
@@ -868,7 +870,10 @@ export async function readPublicProductBySlug(slugOrSku, { env = process.env, cl
   return {
     source: "supabase",
     status: data ? "ready" : "not_found",
-    product: data ? normalizePublicProduct(data) : null
+    product: data ? {
+      ...normalizePublicProduct(data),
+      readyToShipExcludesCenterStone: data.ready_to_ship === true && data.ready_to_ship_excludes_center_stone === true
+    } : null
   };
 }
 
