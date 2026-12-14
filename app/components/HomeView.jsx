@@ -50,8 +50,6 @@ const shopCategoryItems = [
   { href: "/category/bracelets", image: "/assets/images/home/optimized/category-focus-bracelets-scene-v7-photo-720.webp" }
 ];
 
-const valueHrefs = ["#shop-category-heading", "/our-service", "/oem-jewelry", "/contact-us"];
-
 function getAtelierProductLabel(product) {
   return getPublicProductDisplayName(product);
 }
@@ -82,7 +80,6 @@ export default async function HomeView({ locale = "en" }) {
   const c = homeCopy[isThai ? "th" : "en"];
   const faqs = isThai ? HOME_FAQS_TH : HOME_FAQS;
   const link = (path) => localizePath(path, locale);
-  const valueLinks = valueHrefs.map((href) => (href.startsWith("#") ? href : link(href)));
   const [featuredProducts, bestSellerProducts] = await Promise.all([
     getFeaturedProducts(),
     getBestSellerProducts()
@@ -193,24 +190,6 @@ export default async function HomeView({ locale = "en" }) {
       <HomeServiceStories locale={locale} />
 
       <RingGuideBanner locale={locale} className="ring-guide-banner--home" />
-
-      <section className="value-strip" aria-labelledby="value-heading">
-        <div className="value-lead">
-          <p className="section-kicker">{c.whyKicker}</p>
-          <h2 id="value-heading">{c.whyHeading}</h2>
-          <p>{c.whyLead}</p>
-        </div>
-
-        <div className="value-list">
-          {c.values.map((item, index) => (
-            <article className="value-card" key={item.title}>
-              <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              <h3><a className="value-card__link" href={valueLinks[index]}>{item.title} <span aria-hidden="true">↗</span></a></h3>
-              <p>{item.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
 
       <section className="product-promises is-home" aria-labelledby="home-promises-heading">
         <h2 className="section-kicker" id="home-promises-heading">{c.promisesKicker}</h2>

@@ -16,7 +16,6 @@
 .copy h2,.why h2,.faq h2,.contact h2{font-family:var(--maris-font-display);font-size:clamp(28px,3vw,48px);line-height:1.2;font-weight:400}
 .copy h2::after,.faq h2::after{content:"";display:block;width:64px;height:2px;background:var(--maris-gold);margin-top:22px}
 .oem{background:color-mix(in srgb,var(--maris-blush) 17%,var(--maris-paper))}
-.steps{font-size:14px!important}
 .button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 25px;background:var(--maris-teal);color:var(--maris-white);font-size:15px;line-height:1.6;font-weight:600;text-decoration:none;text-align:center;border:1px solid var(--maris-teal);transition:background .15s}
 .button:hover{background:var(--maris-ink)}
 .actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap}

@@ -56,16 +56,6 @@ export const homeCopy = {
       { kicker: "Private request", title: "Availability review" },
       { kicker: "Maris atelier", title: "Custom conversation" }
     ],
-    whyKicker: "Why Maris",
-    whyHeading: "For your style, your story, and your brand.",
-    whyLead:
-      "Explore our collections, create a personal piece, or discuss jewelry for your business with the Maris team.",
-    values: [
-      { title: "Signature collections", text: "Discover rings, earrings, pendants, and bracelets, with guidance on materials, sizing, and availability." },
-      { title: "Custom & bridal", text: "Share your ideas for a personal piece, engagement ring, or wedding bands and explore the details together." },
-      { title: "OEM & wholesale", text: "Discuss production for your brand or pieces for your store, with options shaped around your brief and quantities." },
-      { title: "Personal guidance", text: "Work through materials, pricing, and timing with our team before confirming your order or project." }
-    ],
     promisesKicker: "The Maris Promise",
     promises: [
       { title: "Lifelong cleaning service", text: "Cleaning and care for as long as Maris Jewelry is in business." },
@@ -81,13 +71,11 @@ export const homeCopy = {
       customHeading: "A piece of your story.",
       customImageAlt: "Jewelry design inspiration with a ring, sketches, and a green ring box",
       customText: "From the first idea to jewelry made only for you, including personal pieces, engagement rings and matching bands.",
-      customSteps: "Share your idea → Discuss design and materials → Confirm the details",
       customButton: "Discuss a custom order",
       oemKicker: "OEM & Wholesale",
       oemHeadingLine1: "Your vision.",
       oemHeadingLine2: "Our collaboration.",
       oemText: "Bring your own design or choose pieces for your store, and we will review materials, quantities and delivery dates together.",
-      oemSteps: "Project details → Feasibility review → Quotation",
       oemButton: "Discuss your project",
       oemLink: "Wholesale services",
       oemImageAlt: "Illustrated jewelry design and production process, from sketch and CAD to a finished ring",
@@ -131,16 +119,6 @@ export const homeCopy = {
       { kicker: "คำขอส่วนตัว", title: "ตรวจสอบความพร้อม" },
       { kicker: "แอเทลิเยร์ Maris", title: "พูดคุยเรื่องงานสั่งทำ" }
     ],
-    whyKicker: "ทำไมต้อง Maris",
-    whyHeading: "เพื่อสไตล์ เรื่องราว และแบรนด์ของคุณ",
-    whyLead:
-      "เลือกชมคอลเลกชัน สร้างชิ้นงานส่วนตัว หรือพูดคุยเรื่องเครื่องประดับสำหรับธุรกิจของคุณกับทีม Maris",
-    values: [
-      { title: "คอลเลกชันซิกเนเจอร์", text: "ค้นพบแหวน ต่างหู จี้ และสร้อยข้อมือ พร้อมคำแนะนำเรื่องวัสดุ ไซส์ และความพร้อมของสินค้า" },
-      { title: "งานสั่งทำและเครื่องประดับสำหรับงานแต่ง", text: "แชร์ไอเดียสำหรับชิ้นงานส่วนตัว แหวนหมั้น หรือแหวนแถว แล้วมาสำรวจรายละเอียดไปด้วยกัน" },
-      { title: "OEM และขายส่ง", text: "พูดคุยเรื่องการผลิตสำหรับแบรนด์ของคุณ หรือเลือกชิ้นงานสำหรับร้าน ด้วยตัวเลือกที่ปรับตามโจทย์และจำนวนของคุณ" },
-      { title: "คำแนะนำเฉพาะตัว", text: "ปรึกษาเรื่องวัสดุ ราคา และระยะเวลากับทีมของเรา ก่อนยืนยันคำสั่งซื้อหรือโปรเจกต์" }
-    ],
     promisesKicker: "สิ่งที่ Maris มอบให้",
     promises: [
       { title: "บริการดูแลทำความสะอาดตลอดการใช้งาน", text: "ตราบเท่าที่เรายังดำเนินกิจการ" },
@@ -156,13 +134,11 @@ export const homeCopy = {
       customHeading: "ชิ้นงานที่บอกเล่าเรื่องราวของคุณ",
       customImageAlt: "แรงบันดาลใจงานออกแบบเครื่องประดับ ด้วยแหวน ภาพร่าง และกล่องแหวนสีเขียว",
       customText: "ตั้งแต่ไอเดียแรกไปจนถึงเครื่องประดับที่ทำเพื่อคุณเท่านั้น ทั้งชิ้นงานส่วนตัว แหวนหมั้น และแหวนแถวคู่กัน",
-      customSteps: "แชร์ไอเดีย → พูดคุยเรื่องแบบและวัสดุ → ยืนยันรายละเอียด",
       customButton: "พูดคุยเรื่องงานสั่งทำ",
       oemKicker: "OEM และขายส่ง",
       oemHeadingLine1: "วิสัยทัศน์ของคุณ",
       oemHeadingLine2: "ความร่วมมือของเรา",
       oemText: "นำแบบของคุณมา หรือเลือกชิ้นงานสำหรับร้าน แล้วเราจะทบทวนวัสดุ จำนวน และวันส่งมอบไปด้วยกัน",
-      oemSteps: "รายละเอียดโปรเจกต์ → ตรวจสอบความเป็นไปได้ → ใบเสนอราคา",
       oemButton: "พูดคุยเรื่องโปรเจกต์ของคุณ",
       oemLink: "บริการขายส่ง",
       oemImageAlt: "ภาพประกอบขั้นตอนออกแบบและผลิตเครื่องประดับ ตั้งแต่ภาพร่างและ CAD ไปจนถึงแหวนที่เสร็จแล้ว",
