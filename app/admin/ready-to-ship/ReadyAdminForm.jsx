@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { READY_TO_SHIP_SPEC_FIELDS } from "../../lib/ready-to-ship-specs";
 import styles from "./ready-admin.module.css";
 
 const centerStoneValues = { none: false, excluded: true, confirm: null };
@@ -49,6 +50,8 @@ export default function ReadyAdminForm({ productId, productName, detailsPath, in
       if (response.status === 401) {
         setError(labels.sessionEnded);
         setSessionEnded(true);
+      } else if (response.status === 400) {
+        setError(labels.invalidSpecs);
       } else {
         setError(response.status === 403 ? labels.forbidden : labels.saveFailed);
       }
@@ -93,6 +96,28 @@ export default function ReadyAdminForm({ productId, productName, detailsPath, in
           </label>
         ))}
         <p className={`admin-note ${styles.fullWidth}`} id="ready-price-hint">{labels.priceHint}</p>
+      </fieldset>
+
+      <fieldset className={`admin-form ${styles.form}`} disabled={!interactive || saving} aria-describedby="ready-specs-hint">
+        <legend>{labels.optionalSpecs}</legend>
+        <p className={`admin-note ${styles.fullWidth}`} id="ready-specs-hint">{labels.optionalSpecsHint}</p>
+        {READY_TO_SHIP_SPEC_FIELDS.map(({ name, label, input }) => (
+          <label key={name}>
+            <span id={`${name}-label`}>
+              {labels.specFields[label]}
+              {input?.step === 0.0001 ? ` (${labels.specFields.caratUnit})` : ""}
+            </span>
+            {input ? (
+              <input {...input} name={name} defaultValue={initial[name]} aria-labelledby={`${name}-label`} />
+            ) : (
+              <select name={name} defaultValue={initial[name]} aria-labelledby={`${name}-label`}>
+                <option value="">{labels.noSpec}</option>
+                <option value="true">{labels.specFields.resizingYes}</option>
+                <option value="false">{labels.specFields.resizingNo}</option>
+              </select>
+            )}
+          </label>
+        ))}
         <label className={styles.fullWidth}>
           {labels.description}
           <textarea name="readyToShipDescription" defaultValue={initial.readyToShipDescription} />

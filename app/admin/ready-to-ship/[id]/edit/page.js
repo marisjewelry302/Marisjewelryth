@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import ReadyAdminShell from "../../ReadyAdminShell";
 import ReadyAdminForm from "../../ReadyAdminForm";
+import { READY_TO_SHIP_SPEC_FIELDS } from "../../../../lib/ready-to-ship-specs";
+import { uiText } from "../../../../lib/ui-text";
 import {
   centerStoneLabels,
   getReadyAdminCenterStoneKey,
@@ -21,7 +23,8 @@ export default async function ReadyAdminEditPage({ params }) {
     readyToShipPriceUsd: String(product.readyToShipPriceUsd ?? ""),
     readyToShipPriceThb: String(product.readyToShipPriceThb ?? ""),
     readyToShipDescription: product.readyToShipDescription,
-    readyToShipExcludesCenterStone: getReadyAdminCenterStoneKey(product)
+    readyToShipExcludesCenterStone: getReadyAdminCenterStoneKey(product),
+    ...Object.fromEntries(READY_TO_SHIP_SPEC_FIELDS.map(({ name }) => [name, String(product.readyToShipSpecs[name] ?? "")]))
   };
   const centerStoneOptions = Object.entries(centerStoneLabels).map(([value, key]) => [value, t(key)]);
 
@@ -43,6 +46,11 @@ export default async function ReadyAdminEditPage({ params }) {
           priceHint: t("readyAdmin.priceHint"),
           centerStone: t("modal.readyToShipCenterStoneNote"),
           description: t("modal.readyToShipDescription"),
+          specFields: uiText[lang].readyToShip.specLabels,
+          optionalSpecs: t("readyAdmin.optionalSpecs"),
+          optionalSpecsHint: t("readyAdmin.optionalSpecsHint"),
+          noSpec: t("common.notSpecified"),
+          invalidSpecs: t("readyAdmin.invalidSpecs"),
           save: t("modal.saveText"),
           saving: t("common.saving"),
           cancel: t("common.cancel"),

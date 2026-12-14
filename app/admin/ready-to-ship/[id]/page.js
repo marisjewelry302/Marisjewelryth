@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { isOptimizableImageSrc } from "../../../lib/image-source";
 import { formatReadyToShipPrice, getReadyToShipPrice, getReadyToShipStartingPriceNote } from "../../../lib/ready-to-ship-pricing";
+import { getReadyToShipSpecRows } from "../../../lib/ready-to-ship-specs";
+import { uiText } from "../../../lib/ui-text";
 import ReadyAdminShell from "../ReadyAdminShell";
 import {
   centerStoneLabels,
@@ -33,8 +35,9 @@ export default async function ReadyAdminDetailsPage({ params, searchParams }) {
     [t("modal.readyToShipPriceUsd"), formatReadyToShipPrice(getReadyToShipPrice(product, "en"), "en")],
     [t("modal.readyToShipPriceThb"), formatReadyToShipPrice(getReadyToShipPrice(product, "th"), "th")],
     [t("modal.readyToShipCenterStoneNote"), centerStoneNote],
-    [t("modal.readyToShipDescription"), product.readyToShipDescription || t("common.notSpecified")]
+    ...getReadyToShipSpecRows(product.readyToShipSpecs, uiText[lang].readyToShip.specLabels, lang)
   ];
+  if (product.readyToShipDescription) details.push([t("modal.readyToShipDescription"), product.readyToShipDescription]);
 
   return (
     <ReadyAdminShell

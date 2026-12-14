@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { ADMIN_PERMISSIONS, requireAdminPermission } from "../../../lib/admin-api-auth";
 import {
   createAdminProduct,
@@ -7,6 +8,13 @@ import {
   readAdminCatalogueProducts,
   updateAdminProduct
 } from "../../../lib/maris-database";
+import { localizePath } from "../../../lib/i18n";
+import {
+  getReadyToShipCategoryPath,
+  getReadyToShipProductCategory,
+  getReadyToShipProductPath,
+  READY_TO_SHIP_PATH
+} from "../../../lib/ready-to-ship-catalogue";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -84,6 +92,17 @@ export async function PATCH(request) {
 
   try {
     const product = await updateAdminProduct(productId, body);
+    if (Object.keys(body).some((key) => key.startsWith("readyToShip"))) {
+      const paths = new Set([
+        READY_TO_SHIP_PATH,
+        getReadyToShipCategoryPath(getReadyToShipProductCategory(product)),
+        getReadyToShipProductPath(product)
+      ]);
+      for (const path of paths) {
+        revalidatePath(path);
+        revalidatePath(localizePath(path, "th"));
+      }
+    }
     return json({ product }, 200);
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Product could not be updated." }, error?.status || 500);

@@ -120,6 +120,24 @@
   margin: 10px 0 0;
 }
 
+.specs {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.specs div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.specs dd {
+  color: var(--maris-ink);
+  overflow-wrap: anywhere;
+}
+
 .now {
   font-size: 16px;
   font-weight: 600;

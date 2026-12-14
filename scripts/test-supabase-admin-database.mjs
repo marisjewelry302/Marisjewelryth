@@ -243,6 +243,7 @@ assert.deepEqual(catalogue.products[0], {
   readyToShipExcludesCenterStone: false,
   readyToShipPriceThb: null,
   readyToShipPriceUsd: null,
+  readyToShipSpecs: {},
   stockQuantity: 0,
   reservedQuantity: 0,
   stockQty: 0,
@@ -529,6 +530,12 @@ function createProductMutationClient() {
       stock_quantity: payload.stock_quantity ?? 0,
       reserved_quantity: payload.reserved_quantity ?? 0,
       updated_at: "2026-07-04T00:00:00.000Z",
+      ready_to_ship_setting: payload.ready_to_ship_setting,
+      ready_to_ship_ring_size: payload.ready_to_ship_ring_size,
+      ready_to_ship_resizable: payload.ready_to_ship_resizable,
+      ready_to_ship_diamond_count: payload.ready_to_ship_diamond_count,
+      ready_to_ship_total_diamond_carat: payload.ready_to_ship_total_diamond_carat,
+      ready_to_ship_center_diamond_carat: payload.ready_to_ship_center_diamond_carat,
       product_variants: [],
       product_images: []
     };
@@ -670,6 +677,39 @@ const blankStatusClient = createProductMutationClient();
 await updateAdminProduct("product-1", { name: "Typo fix", status: "" }, { env: productMutationEnv, client: blankStatusClient });
 assert.equal(blankStatusClient.state.updates[0].status, undefined, "blank status is left unchanged");
 assert.equal(blankStatusClient.state.updates[0].is_active, undefined);
+
+const readySpecsClient = createProductMutationClient();
+const readySpecs = await updateAdminProduct("product-1", {
+  readyToShipSetting: " 14K white gold ",
+  readyToShipRingSize: "EU 52",
+  readyToShipResizable: "false",
+  readyToShipDiamondCount: "0",
+  readyToShipTotalDiamondCarat: "1.2345",
+  readyToShipCenterDiamondCarat: ""
+}, { env: productMutationEnv, client: readySpecsClient });
+
+assert.deepEqual(readySpecsClient.state.updates[0], {
+  ready_to_ship_setting: "14K white gold",
+  ready_to_ship_ring_size: "EU 52",
+  ready_to_ship_resizable: false,
+  ready_to_ship_diamond_count: 0,
+  ready_to_ship_total_diamond_carat: 1.2345,
+  ready_to_ship_center_diamond_carat: null
+});
+assert.deepEqual(readySpecs.readyToShipSpecs, {
+  readyToShipSetting: "14K white gold",
+  readyToShipRingSize: "EU 52",
+  readyToShipResizable: false,
+  readyToShipDiamondCount: 0,
+  readyToShipTotalDiamondCarat: 1.2345
+});
+await updateAdminProduct("product-1", { readyToShipRingSize: null }, { env: productMutationEnv, client: readySpecsClient });
+assert.deepEqual(readySpecsClient.state.updates[1], { ready_to_ship_ring_size: null });
+await assert.rejects(
+  updateAdminProduct("product-1", { readyToShipCenterDiamondCarat: "0.00001" }, { env: productMutationEnv, client: readySpecsClient }),
+  { status: 400 }
+);
+assert.equal(readySpecsClient.state.updates.length, 2);
 
 function createProductImageUploadClient() {
   const state = {

@@ -24,6 +24,7 @@ import {
   getReadyToShipStartingPriceNote
 } from "../lib/ready-to-ship-pricing";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "../lib/seo";
+import { getReadyToShipSpecRows } from "../lib/ready-to-ship-specs";
 import { uiText } from "../lib/ui-text";
 import AddToBagButton from "../product/[slug]/AddToBagButton";
 import ProductGallery from "../product/[slug]/ProductGallery";
@@ -58,6 +59,7 @@ export default async function ReadyToShipProductView({ params, locale }) {
   const code = formatPublicProductCode(product.sku);
   const name = getPublicProductDisplayName(product, copy.bag.kinds);
   const price = getReadyToShipPrice(product, locale);
+  const specs = getReadyToShipSpecRows(product.readyToShipSpecs, copy.readyToShip.specLabels, locale);
   const compareAtPrice = locale === "th" && product.readyToShipPriceThb == null ? product.compareAtPrice : null;
   const centerStoneNote = product.readyToShipExcludesCenterStone
     ? getReadyToShipStartingPriceNote(locale)
@@ -112,10 +114,15 @@ export default async function ReadyToShipProductView({ params, locale }) {
                 <AddToBagButton product={product} collectionLabel={uiText.en.readyToShip.title} readyToShip />
               </div>
               <p className="product-note">{copy.readyToShip.note}</p>
-              {product.readyToShipDescription && (
+              {(product.readyToShipDescription || specs.length > 0) && (
                 <section className="product-spec-block" aria-labelledby="ready-product-specs">
                   <h3 className="product-kicker" id="ready-product-specs">{copy.readyToShip.specifications}</h3>
-                  <p className="product-note">{product.readyToShipDescription}</p>
+                  {specs.length > 0 && (
+                    <dl className="product-specs">
+                      {specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                    </dl>
+                  )}
+                  {product.readyToShipDescription && <p className="product-note">{product.readyToShipDescription}</p>}
                 </section>
               )}
             </div>

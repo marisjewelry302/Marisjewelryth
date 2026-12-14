@@ -16,6 +16,7 @@ import {
 } from "./product-style-finder-store.js";
 import { normalizeGemReport, toPublicGemReport } from "../gem-report.js";
 import { normalizeVideoPosition } from "../product-media.js";
+import { parseReadyToShipSpec, READY_TO_SHIP_SPEC_FIELDS } from "../ready-to-ship-specs.js";
 import { getProductImageMetal, getProductImageView, groupProductImagesByMetal } from "../product-display.js";
 import { removeDeletedProductMedia } from "./product-media.js";
 
@@ -29,7 +30,8 @@ const READY_TO_SHIP_DETAILS_SELECT = `
   ready_to_ship_price_usd,
   ready_to_ship_price_thb,
   ready_to_ship_description,
-  ready_to_ship_excludes_center_stone
+  ready_to_ship_excludes_center_stone,
+  ${READY_TO_SHIP_SPEC_FIELDS.map(({ column }) => column).join(",\n  ")}
 `;
 
 function readReadyToShipDetails(row) {
@@ -38,7 +40,10 @@ function readReadyToShipDetails(row) {
     readyToShipPriceThb: parseMoneyAmount(row.ready_to_ship_price_thb),
     readyToShipDescription: row.ready_to_ship_description || "",
     readyToShipExcludesCenterStone: row.ready_to_ship_excludes_center_stone === true,
-    readyToShipConfirmCenterStone: row.ready_to_ship_excludes_center_stone === null
+    readyToShipConfirmCenterStone: row.ready_to_ship_excludes_center_stone === null,
+    readyToShipSpecs: Object.fromEntries(READY_TO_SHIP_SPEC_FIELDS
+      .filter(({ column }) => row[column] != null && row[column] !== "")
+      .map(({ name, column }) => [name, row[column]]))
   };
 }
 
@@ -68,6 +73,12 @@ function buildReadyToShipDetailsPayload(input) {
     payload.ready_to_ship_excludes_center_stone = input.readyToShipExcludesCenterStone === null
       ? null
       : input.readyToShipExcludesCenterStone === true;
+  }
+
+  for (const field of READY_TO_SHIP_SPEC_FIELDS) {
+    if (input[field.name] !== undefined) {
+      payload[field.column] = parseReadyToShipSpec(field, input[field.name]);
+    }
   }
 
   return payload;

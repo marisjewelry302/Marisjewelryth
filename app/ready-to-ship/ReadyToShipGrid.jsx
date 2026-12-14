@@ -20,6 +20,7 @@ import {
   getPublicProductDisplayName
 } from "../lib/product-display";
 import { getReadyToShipProductPath } from "../lib/ready-to-ship-catalogue";
+import { getReadyToShipSpecRows } from "../lib/ready-to-ship-specs";
 import { shopEn } from "../lib/ui-text-shop";
 import CatalogueEmptyLinks from "../components/CatalogueEmptyLinks";
 import styles from "./ready-to-ship.module.css";
@@ -104,6 +105,9 @@ export default function ReadyToShipGrid({ products, loadFailed = false, category
             excludesCenterStone: product.readyToShipExcludesCenterStone,
             confirmCenterStone: product.readyToShipConfirmCenterStone
           });
+          const priceLabel = formatReadyToShipPrice(price, locale);
+          const showStartingPrice = price != null && product.readyToShipExcludesCenterStone;
+          const specs = getReadyToShipSpecRows(product.readyToShipSpecs, copy.specLabels, locale);
           const inBag = bagIds.includes(getBagIdForProduct(product));
 
           return (
@@ -129,8 +133,10 @@ export default function ReadyToShipGrid({ products, loadFailed = false, category
                 <h2 className={styles.code}>{code}</h2>
                 <p className={styles.name}>{name}</p>
                 <p className={styles.price}>
-                  <span className="sr-only">{copy.nowLabel}: </span>
-                  <strong className={styles.now}>{formatReadyToShipPrice(price, locale)}</strong>
+                  {!showStartingPrice && <span className="sr-only">{copy.nowLabel}: </span>}
+                  <strong className={styles.now}>
+                    {showStartingPrice ? fill(copy.startingPriceWithoutCenterDiamond, { price: priceLabel }) : priceLabel}
+                  </strong>
                   {percent ? (
                     <>
                       <span className="sr-only"> {copy.wasLabel}: </span>
@@ -138,13 +144,18 @@ export default function ReadyToShipGrid({ products, loadFailed = false, category
                     </>
                   ) : null}
                 </p>
-                {centerStoneNote && price != null && (
+                {centerStoneNote && price != null && !showStartingPrice && (
                   <p className={styles.name}>{centerStoneNote}</p>
                 )}
-                {product.readyToShipDescription && (
+                {(product.readyToShipDescription || specs.length > 0) && (
                   <details className={styles.name}>
                     <summary>{copy.specifications}</summary>
-                    <p>{product.readyToShipDescription}</p>
+                    {specs.length > 0 && (
+                      <dl className={styles.specs}>
+                        {specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                      </dl>
+                    )}
+                    {product.readyToShipDescription && <p>{product.readyToShipDescription}</p>}
                   </details>
                 )}
               </div>
