@@ -38,6 +38,18 @@ export const shopEn = {
     requestQuote: "Request a quote",
     startingPriceWithoutCenterDiamond: "Starting at {price}, excluding the center diamond",
     specLabels: {
+      metalColor: "Setting color",
+      metalColors: {
+        "white-gold": "White gold",
+        "yellow-gold": "Yellow gold",
+        "rose-gold": "Rose gold",
+        platinum: "Platinum",
+        palladium: "Palladium",
+        silver: "Silver"
+      },
+      sideDiamondCount: "Number of side diamonds",
+      sideDiamondDetails: "Side diamond type and cut",
+      sideDiamondCarat: "Total side diamond weight",
       setting: "Setting / metal",
       ringSize: "Ring size",
       resizing: "Resizing",
@@ -528,6 +540,18 @@ export const shopTh = {
     requestQuote: "ขอใบเสนอราคา",
     startingPriceWithoutCenterDiamond: "ราคาเริ่มต้น {price} ไม่รวมเพชรยอด",
     specLabels: {
+      metalColor: "สีตัวเรือน",
+      metalColors: {
+        "white-gold": "ทองขาว",
+        "yellow-gold": "ทองสีเหลือง",
+        "rose-gold": "โรสโกลด์",
+        platinum: "แพลทินัม",
+        palladium: "แพลเลเดียม",
+        silver: "เงิน"
+      },
+      sideDiamondCount: "จำนวนเพชรข้าง",
+      sideDiamondDetails: "ชนิดและทรงเพชรข้าง",
+      sideDiamondCarat: "น้ำหนักเพชรข้างรวม",
       setting: "ตัวเรือน / วัสดุ",
       ringSize: "ไซส์แหวน",
       resizing: "การปรับไซส์",

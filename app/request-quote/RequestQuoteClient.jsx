@@ -9,6 +9,7 @@ import LeadForm from "../components/LeadForm";
 import { useShopLocale } from "../hooks/useShopLocale";
 import { getBagItemDetails, getBagItemPriceLabel, readBag } from "../lib/bag-store";
 import { fill } from "../lib/i18n";
+import { getReadyToShipSpecRows } from "../lib/ready-to-ship-specs";
 import { localizeCollectionName, shopEn } from "../lib/ui-text-shop";
 import { baseText } from "../lib/ui-text-base";
 
@@ -72,37 +73,45 @@ function formatSelectedPieces(items) {
     .join("\n");
 }
 
-export default function RequestQuoteClient() {
+export default function RequestQuoteClient({ fixedItem, fixedSpecs } = {}) {
   const { locale, t, href: localHref } = useShopLocale();
   const q = t.quote;
   const lead = baseText[locale].lead;
   const searchParams = useSearchParams();
   // null until the bag / wishlist in this browser has been read, so the empty
   // panel never flashes for a visitor who does have a selection.
-  const [selectedItems, setSelectedItems] = useState(null);
+  const [browserItems, setBrowserItems] = useState(null);
   const [bagCount, setBagCount] = useState(0);
 
   useEffect(() => {
+    if (fixedItem) return;
     const source = searchParams.get("source");
     setBagCount(readBag().length);
 
     if (source === "bag") {
-      setSelectedItems(readBag());
+      setBrowserItems(readBag());
       return;
     }
 
     if (source === "wishlist") {
       const wishlistItem = buildWishlistItem(searchParams);
-      setSelectedItems(wishlistItem ? [wishlistItem] : []);
+      setBrowserItems(wishlistItem ? [wishlistItem] : []);
       return;
     }
 
     const paramItem = buildParamItem(searchParams);
-    setSelectedItems(paramItem ? [paramItem] : []);
-  }, [searchParams]);
+    setBrowserItems(paramItem ? [paramItem] : []);
+  }, [fixedItem, searchParams]);
 
-  const items = selectedItems || [];
-  const selectedPieces = useMemo(() => formatSelectedPieces(items), [selectedItems]);
+  const selectedItems = fixedItem ? [fixedItem] : browserItems;
+  const selectedPieces = useMemo(() => {
+    if (!fixedItem) return formatSelectedPieces(browserItems || []);
+
+    const specs = getReadyToShipSpecRows(fixedSpecs, shopEn.readyToShip.specLabels, "en", { featured: true });
+    const details = [...fixedItem.details, ...specs.map(([label, value]) => `${label}: ${value}`)];
+    return formatSelectedPieces([{ ...fixedItem, details }]);
+  }, [browserItems, fixedItem, fixedSpecs]);
+  const specs = getReadyToShipSpecRows(fixedSpecs, t.readyToShip.specLabels, locale, { featured: true });
   const empty = q.emptyPanel;
 
   return (
@@ -153,6 +162,7 @@ export default function RequestQuoteClient() {
                     {getBagItemDetails(item, t.bag.kinds).map((detail) => (
                       <p key={detail}>{detail}</p>
                     ))}
+                    {specs.map(([label, value]) => <p key={label}>{label} · {value}</p>)}
                   </div>
                   <div className="selected-piece-meta">
                     <span>{q.qtyLabel}: {Number(item.quantity) || 1}</span>

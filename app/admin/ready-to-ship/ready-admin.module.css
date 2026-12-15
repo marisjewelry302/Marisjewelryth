@@ -131,25 +131,75 @@
   overflow-wrap: anywhere;
 }
 
-.form {
+.editor .form {
   min-width: 0;
-  border: 0;
+  margin: 0 0 22px;
+  padding: 12px clamp(12px, 2vw, 20px) 20px;
+  border: 1px solid var(--maris-silver);
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
   align-items: start;
 }
 
 .form legend {
-  margin-bottom: 16px;
+  max-width: 100%;
+  padding-inline: 6px;
   color: var(--maris-teal);
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.editor .form label {
+  min-width: 0;
+  color: var(--maris-ink);
+  font-size: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.editor .form :is(input, select, textarea) {
+  min-width: 0;
+  font-size: 16px;
+  scroll-margin-bottom: 88px;
+}
+
+.editor .form textarea {
+  min-height: 100px;
+}
+
+.hint {
+  color: var(--maris-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.form label + .hint {
+  margin-top: 6px;
 }
 
 .fullWidth {
   grid-column: 1 / -1;
 }
 
-@media (max-width: 600px) {
-  .form {
-    grid-template-columns: 1fr;
+.formFooter {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  padding: 12px 0 max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--maris-silver);
+  background: var(--maris-paper);
+}
+
+.formFooter .actions {
+  justify-content: flex-end;
+}
+
+.formFooter .notice {
+  margin: 0 0 8px;
+}
+
+@media (max-width: 680px) {
+  .editor .form {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1,15 +1,17 @@
 import CustomOrderForm from "./CustomOrderForm";
+import { notFound } from "next/navigation";
 import "../../../assets/css/custom-order.css";
 import { THAI_LOCALE, fill } from "../../lib/i18n";
-import { readPublicProductBySlug } from "../../lib/maris-database.js";
+import { readPublicProductBySlug, readReadyToShipProductBySlug } from "../../lib/maris-database.js";
+import { createReadyToShipBagItem } from "../../lib/bag-store";
 import {
   getPublicProductAltText,
   getPublicProductPath,
   groupProductImagesByMetal
 } from "../../lib/product-display.js";
 import { buildPageMetadata } from "../../lib/seo";
-import { getReadyToShipProductPath } from "../../lib/ready-to-ship-catalogue";
 import { uiText } from "../../lib/ui-text";
+import RequestQuoteClient from "../../request-quote/RequestQuoteClient";
 
 // The product page links here with the metal the shopper was viewing, so the
 // photo and the pre-filled metal option match the piece they chose.
@@ -76,15 +78,25 @@ export default async function ContactOrderPageView({ params, searchParams }) {
   const { productCode } = await params;
   const { metal, source } = await searchParams;
   const decodedProductCode = decodeProductCodeParam(productCode);
+  if (source === "ready-to-ship") {
+    const product = await readReadyToShipProductBySlug(decodedProductCode);
+    if (!product) notFound();
+    return (
+      <RequestQuoteClient
+        fixedItem={createReadyToShipBagItem(product, uiText.en.readyToShip.title)}
+        fixedSpecs={product.readyToShipSpecs}
+      />
+    );
+  }
+
   const metalKey = METAL_OPTION_CODES[metal] ? metal : "";
   const product = await readOrderedProduct(decodedProductCode);
-  const productPath = source === "ready-to-ship" ? getReadyToShipProductPath : getPublicProductPath;
 
   return (
     <CustomOrderForm
       productCode={decodedProductCode}
       productImage={pickProductImage(product, metalKey)}
-      productPath={product ? productPath(product) : ""}
+      productPath={product ? getPublicProductPath(product) : ""}
       initialMetal={product && metalKey ? METAL_OPTION_CODES[metalKey] : ""}
     />
   );

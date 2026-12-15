@@ -1056,7 +1056,12 @@ const productPageSource = (await readRequiredSource("../app/product/[slug]/produ
 // shopper is viewing.
 assert.match(productPageSource, /<ProductContactLink[\s\S]*?productCode=\{product\.sku\}/);
 const productMetalContextSource = await readRequiredSource("../app/product/[slug]/ProductMetalContext.jsx");
-assert.match(productMetalContextSource, /href=\{href\(`\/contact-order\/\$\{encodeURIComponent\(productCode\)\}\$\{metalQuery\}`\)\}/);
+assert.match(productMetalContextSource, /params\.set\("metal", selectedKey\)/);
+assert.match(productMetalContextSource, /href=\{href\(`\/contact-order\/\$\{encodeURIComponent\(productCode\)\}\$\{query\}`\)\}/);
+const readyProductSource = await readRequiredSource("../app/ready-to-ship/ready-to-ship-product-page.js");
+assert.match(readyProductSource, /\?source=ready-to-ship/);
+assert.doesNotMatch(readyProductSource, /ProductMetalSelector/);
+assert.match(contactOrderPageSource, /source === "ready-to-ship"[\s\S]*?<RequestQuoteClient[\s\S]*?fixedItem=/);
 assert.match(productPageSource, /Contact Maris to Order/);
 assert.doesNotMatch(productPageSource, /\/request-quote\?collection=/);
 assert.doesNotMatch(productPageSource, /Confirm Availability/);

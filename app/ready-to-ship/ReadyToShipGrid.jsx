@@ -107,7 +107,8 @@ export default function ReadyToShipGrid({ products, loadFailed = false, category
           });
           const priceLabel = formatReadyToShipPrice(price, locale);
           const showStartingPrice = price != null && product.readyToShipExcludesCenterStone;
-          const specs = getReadyToShipSpecRows(product.readyToShipSpecs, copy.specLabels, locale);
+          const highlights = getReadyToShipSpecRows(product.readyToShipSpecs, copy.specLabels, locale, { featured: true });
+          const specs = getReadyToShipSpecRows(product.readyToShipSpecs, copy.specLabels, locale, { featured: false });
           const inBag = bagIds.includes(getBagIdForProduct(product));
 
           return (
@@ -146,6 +147,11 @@ export default function ReadyToShipGrid({ products, loadFailed = false, category
                 </p>
                 {centerStoneNote && price != null && !showStartingPrice && (
                   <p className={styles.name}>{centerStoneNote}</p>
+                )}
+                {highlights.length > 0 && (
+                  <dl className={styles.specs}>
+                    {highlights.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                  </dl>
                 )}
                 {(product.readyToShipDescription || specs.length > 0) && (
                   <details className={styles.name}>

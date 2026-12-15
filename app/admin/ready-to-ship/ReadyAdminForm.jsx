@@ -62,23 +62,25 @@ export default function ReadyAdminForm({ productId, productName, detailsPath, in
   }
 
   return (
-    <form method="post" onSubmit={save}>
+    <form className={styles.editor} method="post" onSubmit={save}>
       <fieldset className={`admin-form ${styles.form}`} disabled={!interactive || saving}>
         <legend>{productName}</legend>
-        <label>
-          {labels.visibility}
-          <select name="readyToShip" defaultValue={initial.readyToShip} aria-describedby="ready-visibility-hint">
-            <option value="true">{labels.yes}</option>
-            <option value="false">{labels.no}</option>
-          </select>
-        </label>
+        <div>
+          <label>
+            {labels.visibility}
+            <select name="readyToShip" defaultValue={initial.readyToShip} aria-describedby="ready-visibility-hint">
+              <option value="true">{labels.yes}</option>
+              <option value="false">{labels.no}</option>
+            </select>
+          </label>
+          <p className={styles.hint} id="ready-visibility-hint">{labels.visibilityHint}</p>
+        </div>
         <label>
           {labels.centerStone}
           <select name="readyToShipExcludesCenterStone" defaultValue={initial.readyToShipExcludesCenterStone}>
             {centerStoneOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <p className={`admin-note ${styles.fullWidth}`} id="ready-visibility-hint">{labels.visibilityHint}</p>
         {[
           ["readyToShipPriceUsd", labels.priceUsd],
           ["readyToShipPriceThb", labels.priceThb]
@@ -95,25 +97,31 @@ export default function ReadyAdminForm({ productId, productName, detailsPath, in
             />
           </label>
         ))}
-        <p className={`admin-note ${styles.fullWidth}`} id="ready-price-hint">{labels.priceHint}</p>
+        <p className={`${styles.hint} ${styles.fullWidth}`} id="ready-price-hint">{labels.priceHint}</p>
       </fieldset>
 
       <fieldset className={`admin-form ${styles.form}`} disabled={!interactive || saving} aria-describedby="ready-specs-hint">
         <legend>{labels.optionalSpecs}</legend>
-        <p className={`admin-note ${styles.fullWidth}`} id="ready-specs-hint">{labels.optionalSpecsHint}</p>
-        {READY_TO_SHIP_SPEC_FIELDS.map(({ name, label, input }) => (
+        <p className={`${styles.hint} ${styles.fullWidth}`} id="ready-specs-hint">{labels.optionalSpecsHint}</p>
+        {READY_TO_SHIP_SPEC_FIELDS.map(({ name, label, input, choices, unit }) => (
           <label key={name}>
             <span id={`${name}-label`}>
               {labels.specFields[label]}
-              {input?.step === 0.0001 ? ` (${labels.specFields.caratUnit})` : ""}
+              {unit === "caratUnit" ? ` (${labels.specFields.caratUnit})` : ""}
             </span>
             {input ? (
               <input {...input} name={name} defaultValue={initial[name]} aria-labelledby={`${name}-label`} />
             ) : (
               <select name={name} defaultValue={initial[name]} aria-labelledby={`${name}-label`}>
                 <option value="">{labels.noSpec}</option>
-                <option value="true">{labels.specFields.resizingYes}</option>
-                <option value="false">{labels.specFields.resizingNo}</option>
+                {choices ? choices.map((value) => (
+                  <option key={value} value={value}>{labels.specFields.metalColors[value]}</option>
+                )) : (
+                  <>
+                    <option value="true">{labels.specFields.resizingYes}</option>
+                    <option value="false">{labels.specFields.resizingNo}</option>
+                  </>
+                )}
               </select>
             )}
           </label>
@@ -124,16 +132,18 @@ export default function ReadyAdminForm({ productId, productName, detailsPath, in
         </label>
       </fieldset>
 
-      {error ? (
-        <p className={styles.notice} role="alert">
-          {error} {sessionEnded ? <a href="/admin/login" target="_blank" rel="noopener">{labels.signIn}</a> : null}
-        </p>
-      ) : null}
-      <div className={styles.actions}>
-        <button className={`admin-primary ${styles.button}`} type="submit" disabled={!interactive || saving}>
-          {saving ? labels.saving : labels.save}
-        </button>
-        <a className={`admin-secondary ${styles.button}`} href={detailsPath}>{labels.cancel}</a>
+      <div className={styles.formFooter}>
+        {error ? (
+          <p className={styles.notice} role="alert">
+            {error} {sessionEnded ? <a href="/admin/login" target="_blank" rel="noopener">{labels.signIn}</a> : null}
+          </p>
+        ) : null}
+        <div className={styles.actions}>
+          <button className={`admin-primary ${styles.button}`} type="submit" disabled={!interactive || saving}>
+            {saving ? labels.saving : labels.save}
+          </button>
+          <a className={`admin-secondary ${styles.button}`} href={detailsPath}>{labels.cancel}</a>
+        </div>
       </div>
     </form>
   );

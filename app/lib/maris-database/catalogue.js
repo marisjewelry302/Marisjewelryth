@@ -664,9 +664,28 @@ function selectAvailableReadyToShip(supabase) {
 }
 
 function normalizeReadyToShipProduct(row) {
+  const product = normalizePublicProduct(row);
+  const details = readReadyToShipDetails(row);
+  const lead = product.images.find((image) => image.imageUrl === product.coverImageUrl) || product.images[0];
+  const taggedMetals = new Set(product.images.map((image) => getProductImageMetal(image)?.key).filter(Boolean));
+  const metal = details.readyToShipSpecs.readyToShipMetalColor
+    || getProductImageMetal(lead)?.key
+    || (taggedMetals.size === 1 ? [...taggedMetals][0] : "");
+  const images = product.images.filter((image) => {
+    const imageMetal = getProductImageMetal(image)?.key;
+    return !imageMetal || imageMetal === metal;
+  });
+  const filtered = images.length !== product.images.length;
+  const cover = product.images.find((image) => image.imageUrl === product.coverImageUrl);
+  const coverImageUrl = cover && !images.includes(cover) ? "" : product.coverImageUrl;
+
   return {
-    ...normalizePublicProduct(row),
-    ...readReadyToShipDetails(row),
+    ...product,
+    ...details,
+    images,
+    coverImageUrl,
+    primaryImageUrl: filtered ? pickCardImageUrl(coverImageUrl, images) : product.primaryImageUrl,
+    videoUrl: filtered ? "" : product.videoUrl,
     compareAtPrice: parseMoneyAmount(row.compare_at_price),
     availableQuantity: Math.max(0, (Number(row.stock_quantity) || 0) - (Number(row.reserved_quantity) || 0))
   };

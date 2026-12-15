@@ -11,6 +11,7 @@ const {
   readAdminCatalogueProducts,
   readAdminDatabaseStatus,
   readPublicCatalogueProducts,
+  readReadyToShipProductBySlug,
   reorderAdminProductImages,
   updateAdminProduct,
   updateAdminProductImageAltText,
@@ -534,6 +535,10 @@ function createProductMutationClient() {
       ready_to_ship_ring_size: payload.ready_to_ship_ring_size,
       ready_to_ship_resizable: payload.ready_to_ship_resizable,
       ready_to_ship_diamond_count: payload.ready_to_ship_diamond_count,
+      ready_to_ship_metal_color: payload.ready_to_ship_metal_color,
+      ready_to_ship_side_diamond_count: payload.ready_to_ship_side_diamond_count,
+      ready_to_ship_side_diamond_details: payload.ready_to_ship_side_diamond_details,
+      ready_to_ship_side_diamond_carat: payload.ready_to_ship_side_diamond_carat,
       ready_to_ship_total_diamond_carat: payload.ready_to_ship_total_diamond_carat,
       ready_to_ship_center_diamond_carat: payload.ready_to_ship_center_diamond_carat,
       product_variants: [],
@@ -684,6 +689,10 @@ const readySpecs = await updateAdminProduct("product-1", {
   readyToShipRingSize: "EU 52",
   readyToShipResizable: "false",
   readyToShipDiamondCount: "0",
+  readyToShipMetalColor: "rose-gold",
+  readyToShipSideDiamondCount: "8",
+  readyToShipSideDiamondDetails: " 4 marquise / 0.45 ct, 4 round / 0.26 ct ",
+  readyToShipSideDiamondCarat: "0.71",
   readyToShipTotalDiamondCarat: "1.2345",
   readyToShipCenterDiamondCarat: ""
 }, { env: productMutationEnv, client: readySpecsClient });
@@ -693,6 +702,10 @@ assert.deepEqual(readySpecsClient.state.updates[0], {
   ready_to_ship_ring_size: "EU 52",
   ready_to_ship_resizable: false,
   ready_to_ship_diamond_count: 0,
+  ready_to_ship_metal_color: "rose-gold",
+  ready_to_ship_side_diamond_count: 8,
+  ready_to_ship_side_diamond_details: "4 marquise / 0.45 ct, 4 round / 0.26 ct",
+  ready_to_ship_side_diamond_carat: 0.71,
   ready_to_ship_total_diamond_carat: 1.2345,
   ready_to_ship_center_diamond_carat: null
 });
@@ -701,6 +714,10 @@ assert.deepEqual(readySpecs.readyToShipSpecs, {
   readyToShipRingSize: "EU 52",
   readyToShipResizable: false,
   readyToShipDiamondCount: 0,
+  readyToShipMetalColor: "rose-gold",
+  readyToShipSideDiamondCount: 8,
+  readyToShipSideDiamondDetails: "4 marquise / 0.45 ct, 4 round / 0.26 ct",
+  readyToShipSideDiamondCarat: 0.71,
   readyToShipTotalDiamondCarat: 1.2345
 });
 await updateAdminProduct("product-1", { readyToShipRingSize: null }, { env: productMutationEnv, client: readySpecsClient });
@@ -710,6 +727,38 @@ await assert.rejects(
   { status: 400 }
 );
 assert.equal(readySpecsClient.state.updates.length, 2);
+
+const fixedPieceClient = {
+  from() {
+    const query = {
+      select: () => query,
+      eq: () => query,
+      gt: () => query,
+      limit: () => query,
+      maybeSingle: async () => ({
+        data: {
+          stock_quantity: 1,
+          reserved_quantity: 0,
+          ready_to_ship_metal_color: "rose-gold",
+          ready_to_ship_side_diamond_count: 8,
+          cover_image_url: "/white.jpg",
+          video_url: "/catalogue.mp4",
+          product_images: [
+            { image_url: "/white.jpg", alt_text: "White Gold Main View" },
+            { image_url: "/rose.jpg", alt_text: "Rose Gold Main View" }
+          ]
+        },
+        error: null
+      })
+    };
+    return query;
+  }
+};
+const fixedPiece = await readReadyToShipProductBySlug("sr-0040-er", { env: productMutationEnv, client: fixedPieceClient });
+assert.equal(fixedPiece.primaryImageUrl, "/rose.jpg");
+assert.deepEqual(fixedPiece.images.map(({ imageUrl }) => imageUrl), ["/rose.jpg"]);
+assert.equal(fixedPiece.videoUrl, "");
+assert.equal(fixedPiece.readyToShipSpecs.readyToShipSideDiamondCount, 8);
 
 function createProductImageUploadClient() {
   const state = {
