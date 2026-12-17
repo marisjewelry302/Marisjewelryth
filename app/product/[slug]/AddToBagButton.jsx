@@ -5,9 +5,12 @@ import { useCustomerSession } from "../../hooks/useCustomerSession";
 import { useShopLocale } from "../../hooks/useShopLocale";
 import { createBagItem, createReadyToShipBagItem, getBagIdForProduct, readBag, updateBag } from "../../lib/bag-store";
 import { fill } from "../../lib/i18n";
+import { formatPublicProductCode } from "../../lib/product-display";
+import { getReadyToShipPrice } from "../../lib/ready-to-ship-pricing";
+import { trackEvent } from "../../lib/track";
 
 export default function AddToBagButton({ product, collectionLabel, readyToShip = false }) {
-  const { t } = useShopLocale();
+  const { locale, t } = useShopLocale();
   const copy = t.product;
   const { customer } = useCustomerSession();
   const productId = getBagIdForProduct(product);
@@ -27,7 +30,15 @@ export default function AddToBagButton({ product, collectionLabel, readyToShip =
         : [createItem(product, collectionLabel), ...bag]
     ), { customerId: customer?.id || "" });
 
-    setIsAdded(next.some((item) => item.id === productId));
+    const added = next.some((item) => item.id === productId);
+    setIsAdded(added);
+
+    if (readyToShip && added) {
+      trackEvent("add_to_cart", {
+        item_id: formatPublicProductCode(product.sku),
+        price: getReadyToShipPrice(product, locale)
+      });
+    }
   }
 
   return (

@@ -65,6 +65,19 @@ check(window.dataLayer.length === 2 && window.dataLayer[0].existing === true, "r
 setBrowser({ path: "/" });
 check(trackEvent("purchase", { form_type: "contact" }) === null, "unknown event dropped");
 check(trackEvent("page_view") === null, "page_view is not ours to send");
+
+setBrowser({ path: "/th/ready-to-ship/product/sr-0040-er" });
+const viewed = trackEvent("view_item", { item_id: "SR 0040 ER", price: 50150 });
+check(JSON.stringify(viewed?.ecommerce) === JSON.stringify({
+  items: [{ item_id: "SR 0040 ER", quantity: 1, price: 50150 }], currency: "THB", value: 50150
+}), "Ready to Ship detail sends a GA4 item and the Thai page price");
+check(window.dataLayer.length === 2 && window.dataLayer[0].ecommerce === null, "clears ecommerce before pushing the event");
+check(trackEvent("add_to_cart", { item_id: "name@example.com", price: 1 }) === null, "invalid item codes suppress ecommerce events");
+setBrowser({ path: "/ready-to-ship", consent: false });
+check(trackEvent("add_to_cart", { item_id: "SR 0040 ER" }) === null, "ecommerce waits for analytics consent");
+setBrowser({ path: "/ready-to-ship" });
+check(trackEvent("add_to_cart", { item_id: "SR 0040 ER" }).ecommerce.value === undefined, "price-on-request pieces still send their SKU");
+setBrowser({ path: "/" });
 sent = trackEvent("generate_lead", {
   form_type: "contact", name: "Somchai", email_field: "x", message: "hello", address: "1 Road", product_notes: "n", phone: "x", line_id: "x"
 });

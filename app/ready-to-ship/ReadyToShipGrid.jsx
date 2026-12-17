@@ -22,6 +22,7 @@ import {
 import { getReadyToShipProductPath } from "../lib/ready-to-ship-catalogue";
 import { getReadyToShipSpecRows } from "../lib/ready-to-ship-specs";
 import { shopEn } from "../lib/ui-text-shop";
+import { trackEvent } from "../lib/track";
 import CatalogueEmptyLinks from "../components/CatalogueEmptyLinks";
 import styles from "./ready-to-ship.module.css";
 
@@ -58,16 +59,23 @@ export default function ReadyToShipGrid({ products, loadFailed = false, category
     };
   }, []);
 
-  function toggleBag(product) {
+  async function toggleBag(product) {
     const id = getBagIdForProduct(product);
 
     const item = createReadyToShipBagItem(product, shopEn.readyToShip.title);
 
-    updateBag((bag) => (
+    const next = await updateBag((bag) => (
       bag.some((item) => item.id === id)
         ? bag.filter((item) => item.id !== id)
         : [item, ...bag]
     ), { customerId: customer?.id || "" });
+
+    if (next.some((entry) => entry.id === id)) {
+      trackEvent("add_to_cart", {
+        item_id: formatPublicProductCode(product.sku),
+        price: getReadyToShipPrice(product, locale)
+      });
+    }
   }
 
   if (!products.length) {

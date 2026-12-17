@@ -28,6 +28,7 @@ import { getReadyToShipSpecRows } from "../lib/ready-to-ship-specs";
 import { uiText } from "../lib/ui-text";
 import AddToBagButton from "../product/[slug]/AddToBagButton";
 import ProductGallery from "../product/[slug]/ProductGallery";
+import ReadyToShipViewTracker from "./ReadyToShipViewTracker";
 
 const getProduct = cache((slug) => readReadyToShipProductBySlug(slug));
 
@@ -76,6 +77,7 @@ export default async function ReadyToShipProductView({ params, locale }) {
 
   return (
     <>
+      <ReadyToShipViewTracker key={code} itemId={code} price={price} />
       <JsonLd data={buildBreadcrumbJsonLd([...trail, { name: code, path }], locale)} />
       <main id="main-content" className="product-page">
         <nav className="product-breadcrumb" aria-label={copy.product.breadcrumb}>

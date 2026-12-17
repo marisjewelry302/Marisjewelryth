@@ -11,7 +11,8 @@
 
 import { hasCookieConsent } from "./cookie-consent.js";
 
-export const ALLOWED_EVENTS = ["generate_lead", "sign_up", "newsletter_signup", "contact_click"];
+const READY_TO_SHIP_EVENTS = ["view_item", "add_to_cart"];
+export const ALLOWED_EVENTS = ["generate_lead", "sign_up", "newsletter_signup", "contact_click", ...READY_TO_SHIP_EVENTS];
 export const ALLOWED_PARAMS = ["form_type", "method", "contact_method", "locale", "page_type", "item_id"];
 
 const ENUM_PARAMS = {
@@ -72,8 +73,23 @@ export function trackEvent(name, params = {}) {
       if (clean !== undefined) payload[key] = clean;
     }
     payload.locale = localeFromPath(pathname);
+    if (READY_TO_SHIP_EVENTS.includes(name)) {
+      const itemId = payload.item_id;
+      if (!itemId) return null;
+      delete payload.item_id;
+
+      const item = { item_id: itemId, quantity: 1 };
+      payload.ecommerce = { items: [item] };
+      const price = params.price;
+      if (Number.isFinite(price) && price > 0) {
+        item.price = price;
+        payload.ecommerce.currency = payload.locale === "th" ? "THB" : "USD";
+        payload.ecommerce.value = price;
+      }
+    }
 
     window.dataLayer = window.dataLayer || [];
+    if (payload.ecommerce) window.dataLayer.push({ ecommerce: null });
     window.dataLayer.push(payload);
     return payload;
   } catch {
