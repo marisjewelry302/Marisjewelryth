@@ -1,4 +1,4 @@
-import { readPublicCatalogueProducts } from "../../lib/maris-database.js";
+import { readReadyToShipProducts } from "../../lib/maris-database.js";
 import { buildMetaCatalogXml } from "../../lib/meta-catalog.js";
 
 export const runtime = "nodejs";
@@ -20,7 +20,7 @@ export async function GET() {
   let catalogue;
 
   try {
-    catalogue = await readPublicCatalogueProducts();
+    catalogue = await readReadyToShipProducts();
   } catch {
     return unavailable();
   }

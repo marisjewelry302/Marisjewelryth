@@ -1,21 +1,23 @@
 // Product feed for Meta Commerce Manager (Facebook / Instagram Shopping product
-// tags). Commerce Manager fetches /feeds/meta-catalog.xml on a schedule and each
-// item links back to the product page here, where the customer orders.
+// tags). Each item links to the corresponding Ready to Ship product page.
 //
 // RSS 2.0 with the Google product namespace, which Meta reads as a data feed.
 import { COLLECTIONS } from "./collections.js";
+import { localizePath, THAI_LOCALE } from "./i18n.js";
 import {
   formatPublicProductCode,
   getMeaningfulText,
   getPublicProductKind,
-  getPublicProductPath,
   getPublicProductSeoTitle
 } from "./product-display.js";
+import { getReadyToShipProductPath, READY_TO_SHIP_PATH } from "./ready-to-ship-catalogue.js";
+import {
+  getReadyToShipCenterStoneNote,
+  getReadyToShipPrice,
+  getReadyToShipStartingPriceNote
+} from "./ready-to-ship-pricing.js";
 import { BRAND_NAME, SITE_URL, absoluteUrl } from "./seo.js";
 
-// Meta reads "in stock" as "can be ordered now". Every piece on the site can be
-// ordered (Maris makes to order), so all listed pieces carry it.
-const AVAILABILITY = "in stock";
 const MAX_ADDITIONAL_IMAGES = 10;
 const MAX_DESCRIPTION_LENGTH = 5000;
 
@@ -40,7 +42,7 @@ function escapeXml(value) {
 }
 
 function readPrice(product) {
-  const price = Number(product.basePrice);
+  const price = Number(getReadyToShipPrice(product, THAI_LOCALE));
   return Number.isFinite(price) && price > 0 ? price : null;
 }
 
@@ -60,11 +62,16 @@ function collectImageUrls(product) {
 }
 
 function buildDescription(product, title, collectionLabel) {
-  const stored = getMeaningfulText(product.description);
-  const text = stored
-    || `${title} from ${collectionLabel || BRAND_NAME}. Made to order by Maris Jewelry in Bangkok; sizing, metal and delivery are confirmed with the atelier.`;
-
-  return text.length > MAX_DESCRIPTION_LENGTH ? `${text.slice(0, MAX_DESCRIPTION_LENGTH - 1)}…` : text;
+  const stored = getMeaningfulText(product.readyToShipDescription) || getMeaningfulText(product.description);
+  const description = stored || `${title} from ${collectionLabel || BRAND_NAME}, available from Maris Jewelry in Bangkok.`;
+  const priceNote = product.readyToShipExcludesCenterStone
+    ? getReadyToShipStartingPriceNote("en")
+    : getReadyToShipCenterStoneNote("en", { confirmCenterStone: product.readyToShipConfirmCenterStone });
+  const descriptionLimit = MAX_DESCRIPTION_LENGTH - (priceNote ? priceNote.length + 1 : 0);
+  const text = description.length > descriptionLimit
+    ? description.slice(0, descriptionLimit - 1) + "…"
+    : description;
+  return priceNote ? `${text} ${priceNote}` : text;
 }
 
 // A piece needs a price, a photo and a product page to be listed. Price-less
@@ -74,9 +81,9 @@ export function toMetaCatalogItem(product = {}) {
   const sku = String(product.sku || "").trim();
   const price = readPrice(product);
   const images = collectImageUrls(product);
-  const path = getPublicProductPath(product);
+  const path = getReadyToShipProductPath(product);
 
-  if (!sku || price === null || images.length === 0 || path === "/product") {
+  if (!sku || !(product.availableQuantity > 0) || price === null || images.length === 0 || path === READY_TO_SHIP_PATH) {
     return null;
   }
 
@@ -87,10 +94,10 @@ export function toMetaCatalogItem(product = {}) {
     id: formatPublicProductCode(sku),
     title,
     description: buildDescription(product, title, collectionLabel),
-    availability: AVAILABILITY,
+    availability: "in stock",
     condition: "new",
     price: `${price.toFixed(2)} THB`,
-    link: absoluteUrl(path),
+    link: absoluteUrl(localizePath(path, THAI_LOCALE)),
     imageLink: images[0],
     additionalImageLinks: images.slice(1, 1 + MAX_ADDITIONAL_IMAGES),
     brand: BRAND_NAME,
@@ -146,7 +153,7 @@ export function buildMetaCatalogXml(products = []) {
     "  <channel>",
     `    <title>${escapeXml(BRAND_NAME)}</title>`,
     `    <link>${escapeXml(SITE_URL)}</link>`,
-    `    <description>${escapeXml(`${BRAND_NAME} product catalogue`)}</description>`,
+    `    <description>${escapeXml(`${BRAND_NAME} Ready to Ship catalogue`)}</description>`,
     ...items.map(renderItem),
     "  </channel>",
     "</rss>",

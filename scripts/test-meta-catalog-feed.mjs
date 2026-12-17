@@ -9,6 +9,8 @@ const ring = {
   category: "Rings",
   description: "Oval solitaire <b>&</b> pavé band",
   basePrice: 45900,
+  readyToShipPriceThb: 39900,
+  availableQuantity: 1,
   primaryImageUrl: "https://media.marisjewelry.com/sr-0050/white-front.webp",
   coverImageUrl: "https://media.marisjewelry.com/sr-0050/white-front.webp",
   images: [
@@ -21,10 +23,10 @@ const ring = {
 const item = toMetaCatalogItem(ring);
 assert.equal(item.id, "SR 0050 ER", "The id is the formatted product code");
 assert.equal(item.title, "Diamond Ring SR 0050 ER");
-assert.equal(item.price, "45900.00 THB");
+assert.equal(item.price, "39900.00 THB");
 assert.equal(item.availability, "in stock");
 assert.equal(item.condition, "new");
-assert.equal(item.link, "https://marisjewelry.com/product/sr0050er", "Links to the canonical product page");
+assert.equal(item.link, "https://marisjewelry.com/th/ready-to-ship/product/sr0050er");
 assert.equal(item.imageLink, "https://media.marisjewelry.com/sr-0050/white-front.webp");
 assert.deepEqual(item.additionalImageLinks, [
   "https://media.marisjewelry.com/sr-0050/white-side.webp",
@@ -35,14 +37,21 @@ assert.equal(item.googleProductCategory, "Apparel & Accessories > Jewelry > Ring
 assert.equal(item.productType, "Engagement Rings");
 
 // Pieces without a price or photo are left out rather than listed with invented data.
-assert.equal(toMetaCatalogItem({ ...ring, basePrice: null }), null);
-assert.equal(toMetaCatalogItem({ ...ring, basePrice: 0 }), null);
+assert.equal(toMetaCatalogItem({ ...ring, readyToShipPriceThb: null }).price, "45900.00 THB");
+assert.equal(toMetaCatalogItem({ ...ring, readyToShipPriceThb: null, basePrice: null }), null);
+assert.equal(toMetaCatalogItem({ ...ring, readyToShipPriceThb: 0 }), null);
+assert.equal(toMetaCatalogItem({ ...ring, availableQuantity: 0 }), null);
+assert.equal(toMetaCatalogItem({ ...ring, availableQuantity: undefined }), null);
 assert.equal(toMetaCatalogItem({ ...ring, primaryImageUrl: "", coverImageUrl: "", images: [] }), null);
 assert.equal(toMetaCatalogItem({ ...ring, sku: "" }), null);
 
 // A blank description gets a truthful fallback instead of "-".
 const fallback = toMetaCatalogItem({ ...ring, description: "-" });
-assert.match(fallback.description, /^Diamond Ring SR 0050 ER from Engagement Rings\. Made to order/);
+assert.match(fallback.description, /^Diamond Ring SR 0050 ER from Engagement Rings, available from Maris Jewelry/);
+assert.match(
+  toMetaCatalogItem({ ...ring, readyToShipDescription: "14K, 2.30 g", readyToShipExcludesCenterStone: true }).description,
+  /^14K, 2.30 g The starting price excludes the center diamond\./
+);
 
 // Earrings map to their own Google category.
 assert.equal(
@@ -53,7 +62,7 @@ assert.equal(
 // Duplicate codes keep only the first row.
 assert.equal(buildMetaCatalogItems([ring, { ...ring, sku: "SR 0050 ER" }]).length, 1);
 
-const xml = buildMetaCatalogXml([ring, { ...ring, sku: "SR 0051 ER", basePrice: null }]);
+const xml = buildMetaCatalogXml([ring, { ...ring, sku: "SR 0051 ER", readyToShipPriceThb: null, basePrice: null }]);
 assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
 assert.ok(xml.includes('xmlns:g="http://base.google.com/ns/1.0"'));
 assert.equal((xml.match(/<item>/g) || []).length, 1, "Only the priced piece is listed");
