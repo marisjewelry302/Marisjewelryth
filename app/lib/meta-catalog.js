@@ -13,7 +13,6 @@ import {
 import { getReadyToShipProductPath, READY_TO_SHIP_PATH } from "./ready-to-ship-catalogue.js";
 import {
   getReadyToShipCenterStoneNote,
-  getReadyToShipPrice,
   getReadyToShipStartingPriceNote
 } from "./ready-to-ship-pricing.js";
 import { BRAND_NAME, SITE_URL, absoluteUrl } from "./seo.js";
@@ -41,28 +40,45 @@ function escapeXml(value) {
     .replace(/'/g, "&apos;");
 }
 
+// The feed sells the Thai Ready to Ship price only. The shared pricing helper falls
+// back to the regular base price, which is not what the piece is sold for here, so
+// the feed reads the column directly and drops pieces that have no Thai price.
 function readPrice(product) {
-  const price = Number(getReadyToShipPrice(product, THAI_LOCALE));
+  const price = Number(product.readyToShipPriceThb);
   return Number.isFinite(price) && price > 0 ? price : null;
 }
 
+// Meta fetches every image itself, so each one must be an absolute HTTPS URL.
+// Returns "" for anything that cannot be turned into one.
+function toHttpsImageUrl(url) {
+  try {
+    const parsed = new URL(absoluteUrl(url));
+    return parsed.protocol === "https:" ? parsed.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
 function collectImageUrls(product) {
+  // The cover image leads. primaryImageUrl is the metal-filtered fallback chosen
+  // by the database layer when the cover is not in the Ready to Ship metal set.
   const urls = [
-    product.primaryImageUrl,
     product.coverImageUrl,
+    product.primaryImageUrl,
     ...(Array.isArray(product.images) ? product.images.map((image) => image.imageUrl) : [])
   ]
     .map((url) => String(url || "").trim())
     .filter(Boolean)
-    .map(absoluteUrl)
-    // Meta downloads the images itself, so only public http(s) URLs are usable.
-    .filter((url) => /^https?:\/\//i.test(url));
+    .map(toHttpsImageUrl)
+    .filter(Boolean);
 
   return [...new Set(urls)];
 }
 
 function buildDescription(product, title, collectionLabel) {
-  const stored = getMeaningfulText(product.readyToShipDescription) || getMeaningfulText(product.description);
+  // Only the Ready to Ship description describes this listing. The general product
+  // description can cover other metals or stones, so it is never used here.
+  const stored = getMeaningfulText(product.readyToShipDescription);
   const description = stored || `${title} from ${collectionLabel || BRAND_NAME}, available from Maris Jewelry in Bangkok.`;
   const priceNote = product.readyToShipExcludesCenterStone
     ? getReadyToShipStartingPriceNote("en")

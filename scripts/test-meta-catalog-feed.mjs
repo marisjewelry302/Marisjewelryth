@@ -7,7 +7,8 @@ const ring = {
   slug: "sr-0050",
   collection: "engagement-ring",
   category: "Rings",
-  description: "Oval solitaire <b>&</b> pavé band",
+  description: "General listing text for all metals",
+  readyToShipDescription: "Oval solitaire <b>&</b> pavé band",
   basePrice: 45900,
   readyToShipPriceThb: 39900,
   availableQuantity: 1,
@@ -36,21 +37,52 @@ assert.equal(item.brand, "Maris Jewelry");
 assert.equal(item.googleProductCategory, "Apparel & Accessories > Jewelry > Rings");
 assert.equal(item.productType, "Engagement Rings");
 
-// Pieces without a price or photo are left out rather than listed with invented data.
-assert.equal(toMetaCatalogItem({ ...ring, readyToShipPriceThb: null }).price, "45900.00 THB");
-assert.equal(toMetaCatalogItem({ ...ring, readyToShipPriceThb: null, basePrice: null }), null);
+// Pieces without a Ready to Ship Thai price, a photo or stock are left out rather than
+// listed with invented data. The regular base price is never used as a sale price.
+assert.equal(toMetaCatalogItem({ ...ring, readyToShipPriceThb: null }), null, "No base-price fallback");
+assert.equal(toMetaCatalogItem({ ...ring, readyToShipPriceThb: null, basePrice: 45900 }), null);
 assert.equal(toMetaCatalogItem({ ...ring, readyToShipPriceThb: 0 }), null);
+assert.equal(toMetaCatalogItem({ ...ring, readyToShipPriceThb: -1 }), null);
 assert.equal(toMetaCatalogItem({ ...ring, availableQuantity: 0 }), null);
 assert.equal(toMetaCatalogItem({ ...ring, availableQuantity: undefined }), null);
 assert.equal(toMetaCatalogItem({ ...ring, primaryImageUrl: "", coverImageUrl: "", images: [] }), null);
 assert.equal(toMetaCatalogItem({ ...ring, sku: "" }), null);
 
 // A blank description gets a truthful fallback instead of "-".
-const fallback = toMetaCatalogItem({ ...ring, description: "-" });
+const fallback = toMetaCatalogItem({ ...ring, readyToShipDescription: "-" });
 assert.match(fallback.description, /^Diamond Ring SR 0050 ER from Engagement Rings, available from Maris Jewelry/);
 assert.match(
   toMetaCatalogItem({ ...ring, readyToShipDescription: "14K, 2.30 g", readyToShipExcludesCenterStone: true }).description,
   /^14K, 2.30 g The starting price excludes the center diamond\./
+);
+
+// Images must be absolute HTTPS. Plain HTTP and malformed URLs are dropped; a relative
+// path is resolved against the public HTTPS site. The cover leads when present.
+const httpsOnly = toMetaCatalogItem({
+  ...ring,
+  coverImageUrl: "http://media.marisjewelry.com/sr-0050/cover.webp",
+  primaryImageUrl: "",
+  images: [
+    { imageUrl: "http://media.marisjewelry.com/sr-0050/plain-http.webp" },
+    { imageUrl: "https://media.marisjewelry.com/sr-0050/ok.webp" },
+    { imageUrl: "https://[bad" }
+  ]
+});
+assert.equal(httpsOnly.imageLink, "https://media.marisjewelry.com/sr-0050/ok.webp");
+assert.deepEqual(httpsOnly.additionalImageLinks, [], "Only the HTTPS image survives");
+
+const coverLeads = toMetaCatalogItem({
+  ...ring,
+  coverImageUrl: "https://media.marisjewelry.com/sr-0050/cover.webp",
+  primaryImageUrl: "https://media.marisjewelry.com/sr-0050/white-front.webp",
+  images: [{ imageUrl: "https://media.marisjewelry.com/sr-0050/white-front.webp" }]
+});
+assert.equal(coverLeads.imageLink, "https://media.marisjewelry.com/sr-0050/cover.webp", "Cover is the main image");
+
+// Description uses only the Ready to Ship text; the general description is never shown.
+assert.match(
+  toMetaCatalogItem({ ...ring, readyToShipDescription: "", description: "Other-metal listing text" }).description,
+  /^Diamond Ring SR 0050 ER from Engagement Rings, available from Maris Jewelry/
 );
 
 // Earrings map to their own Google category.
