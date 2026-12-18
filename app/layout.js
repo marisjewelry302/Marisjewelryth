@@ -52,7 +52,10 @@ export const metadata = {
       "Explore Maris Jewelry for engagement rings, wedding bands, fine jewelry, custom design guidance, and atelier-led availability review in Bangkok.",
     path: "/"
   }),
-  manifest: "/manifest.webmanifest"
+  manifest: "/manifest.webmanifest",
+  other: {
+    "facebook-domain-verification": "cnjuqhovurtjjlx8nycembse3a4uww"
+  }
 };
 
 export default function RootLayout({ children }) {
