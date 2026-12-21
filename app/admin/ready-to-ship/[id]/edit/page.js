@@ -23,6 +23,7 @@ export default async function ReadyAdminEditPage({ params }) {
     readyToShipPriceUsd: String(product.readyToShipPriceUsd ?? ""),
     readyToShipPriceThb: String(product.readyToShipPriceThb ?? ""),
     readyToShipDescription: product.readyToShipDescription,
+    stoneShape: product.specs.stoneShape,
     readyToShipExcludesCenterStone: getReadyAdminCenterStoneKey(product),
     ...Object.fromEntries(READY_TO_SHIP_SPEC_FIELDS.map(({ name }) => [name, String(product.readyToShipSpecs[name] ?? "")]))
   };
@@ -47,8 +48,8 @@ export default async function ReadyAdminEditPage({ params }) {
           centerStone: t("modal.readyToShipCenterStoneNote"),
           description: t("modal.readyToShipDescription"),
           specFields: uiText[lang].readyToShip.specLabels,
-          optionalSpecs: t("readyAdmin.optionalSpecs"),
-          optionalSpecsHint: t("readyAdmin.optionalSpecsHint"),
+          settingSpecs: uiText[lang].readyToShip.settingSpecs,
+          diamondSpecs: uiText[lang].readyToShip.diamondSpecs,
           noSpec: t("common.notSpecified"),
           invalidSpecs: t("readyAdmin.invalidSpecs"),
           save: t("modal.saveText"),

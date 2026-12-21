@@ -10,8 +10,8 @@ export const READY_TO_SHIP_SPEC_FIELDS = [
   { name: "readyToShipSetting", column: "ready_to_ship_setting", label: "setting", input: { type: "text", maxLength: 140 } },
   { name: "readyToShipRingSize", column: "ready_to_ship_ring_size", label: "ringSize", input: { type: "text", maxLength: 60 } },
   { name: "readyToShipResizable", column: "ready_to_ship_resizable", label: "resizing" },
-  { name: "readyToShipDiamondCount", group: "diamonds", column: "ready_to_ship_diamond_count", label: "diamondCount", input: diamondCountInput, unit: "piecesUnit" },
-  { name: "readyToShipTotalDiamondCarat", group: "diamonds", column: "ready_to_ship_total_diamond_carat", label: "totalCarat", input: caratInput, unit: "caratUnit" },
+  { name: "readyToShipDiamondCount", group: "totals", column: "ready_to_ship_diamond_count", label: "diamondCount", input: diamondCountInput, unit: "piecesUnit" },
+  { name: "readyToShipTotalDiamondCarat", group: "totals", column: "ready_to_ship_total_diamond_carat", label: "totalCarat", input: caratInput, unit: "caratUnit" },
   { name: "readyToShipCenterDiamondCarat", group: "diamonds", column: "ready_to_ship_center_diamond_carat", label: "centerCarat", input: caratInput, unit: "caratUnit" }
 ];
 
@@ -56,6 +56,25 @@ export function calculateReadyToShipDiamondTotals(specs) {
   }
 
   return totals;
+}
+
+export function getReadyToShipSummary(product, labels, locale, centerShape) {
+  const setting = getReadyToShipSpecRows(product.readyToShipSpecs, labels, locale, { group: "setting" });
+  const diamonds = getReadyToShipSpecRows(product.readyToShipSpecs, labels, locale, { group: "diamonds" });
+  const values = new Map(diamonds);
+  const center = values.get(labels.centerCarat);
+  const sideDesign = values.get(labels.sideDiamondDetails);
+  const sideCount = values.get(labels.sideDiamondCount);
+  const sideWeight = values.get(labels.sideDiamondCarat);
+
+  return {
+    setting,
+    diamonds: [
+      center && [centerShape ? labels.centerWithShape.replace("{shape}", centerShape) : labels.centerDiamond, center],
+      sideCount ? [sideDesign || labels.sideDiamonds, sideCount] : sideDesign && [labels.sideDiamonds, sideDesign],
+      sideWeight && [labels.weight, sideWeight]
+    ].filter(Boolean)
+  };
 }
 
 export function getReadyToShipSpecRows(specs, labels, locale, { featured, group } = {}) {

@@ -9,7 +9,8 @@ import {
   getPublicProductDisplayName,
   getPublicProductSeoTitle,
   getPublicProductSlug,
-  groupProductImagesByMetal
+  groupProductImagesByMetal,
+  localizeCatalogueValue
 } from "../lib/product-display";
 import {
   getReadyToShipCategoryPath,
@@ -24,7 +25,7 @@ import {
   getReadyToShipStartingPriceNote
 } from "../lib/ready-to-ship-pricing";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "../lib/seo";
-import { getReadyToShipSpecRows } from "../lib/ready-to-ship-specs";
+import { getReadyToShipSummary } from "../lib/ready-to-ship-specs";
 import { uiText } from "../lib/ui-text";
 import AddToBagButton from "../product/[slug]/AddToBagButton";
 import ProductGallery from "../product/[slug]/ProductGallery";
@@ -68,14 +69,12 @@ export default async function ReadyToShipProductView({ params, locale }) {
   const name = heading?.name ?? getPublicProductDisplayName(product, copy.bag.kinds);
   const price = getReadyToShipPrice(product, locale);
   const priceLabel = formatReadyToShipPrice(price, locale);
+  const centerShape = localizeCatalogueValue(product.specs.stoneShape, "shape", copy.catalogue.values);
+  const { setting, diamonds } = getReadyToShipSummary(product, copy.readyToShip.specLabels, locale, centerShape);
   const specGroups = [
-    ["setting", copy.readyToShip.settingSpecs],
-    ["diamonds", copy.readyToShip.diamondSpecs]
-  ].map(([group, title]) => ({
-    group,
-    title,
-    rows: getReadyToShipSpecRows(product.readyToShipSpecs, copy.readyToShip.specLabels, locale, { group })
-  })).filter(({ rows }) => rows.length > 0);
+    { title: copy.readyToShip.settingSpecs, rows: setting },
+    { title: copy.readyToShip.diamondSpecs, rows: diamonds }
+  ].filter(({ rows }) => rows.length > 0);
   const compareAtPrice = locale === "th" && product.readyToShipPriceThb == null ? product.compareAtPrice : null;
   const centerStoneNote = product.readyToShipExcludesCenterStone
     ? getReadyToShipStartingPriceNote(locale)
@@ -136,11 +135,10 @@ export default async function ReadyToShipProductView({ params, locale }) {
             {(product.readyToShipDescription || specGroups.length > 0) && (
               <section className={styles.specifications} aria-labelledby="ready-product-specs">
                 <h3 className="product-kicker" id="ready-product-specs">{copy.readyToShip.specifications}</h3>
-                {product.readyToShipDescription && <p className="product-description">{product.readyToShipDescription}</p>}
                 {specGroups.length > 0 && (
                   <div className={styles.groups}>
-                    {specGroups.map(({ group, title, rows }) => (
-                      <div key={group} className={styles.group}>
+                    {specGroups.map(({ title, rows }) => (
+                      <div key={title} className={styles.group}>
                         <h4>{title}</h4>
                         <dl>
                           {rows.map(([label, value]) => (
@@ -154,6 +152,7 @@ export default async function ReadyToShipProductView({ params, locale }) {
                     ))}
                   </div>
                 )}
+                {product.readyToShipDescription && <p className="product-description">{product.readyToShipDescription}</p>}
               </section>
             )}
             <div className="product-actions">

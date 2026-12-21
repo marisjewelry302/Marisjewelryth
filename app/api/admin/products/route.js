@@ -92,7 +92,7 @@ export async function PATCH(request) {
 
   try {
     const product = await updateAdminProduct(productId, body);
-    if (Object.keys(body).some((key) => key.startsWith("readyToShip"))) {
+    if (body.specs?.stoneShape !== undefined || Object.keys(body).some((key) => key.startsWith("readyToShip"))) {
       const paths = new Set([
         READY_TO_SHIP_PATH,
         getReadyToShipCategoryPath(getReadyToShipProductCategory(product)),
