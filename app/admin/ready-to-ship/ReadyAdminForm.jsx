@@ -1,18 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { READY_TO_SHIP_SPEC_FIELDS } from "../../lib/ready-to-ship-specs";
+import { calculateReadyToShipDiamondTotals, READY_TO_SHIP_SPEC_FIELDS } from "../../lib/ready-to-ship-specs";
 import styles from "./ready-admin.module.css";
 
 const centerStoneValues = { none: false, excluded: true, confirm: null };
 
 export default function ReadyAdminForm({ productId, productName, detailsPath, initial, centerStoneOptions, labels }) {
+  const [specValues, setSpecValues] = useState(initial);
+  const totals = calculateReadyToShipDiamondTotals(specValues);
   const [interactive, setInteractive] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [sessionEnded, setSessionEnded] = useState(false);
 
   useEffect(() => setInteractive(true), []);
+
+  function changeSpec(event) {
+    const { name, value } = event.currentTarget;
+    setSpecValues((current) => ({ ...current, [name]: value }));
+  }
 
   async function save(event) {
     event.preventDefault();
@@ -77,7 +84,11 @@ export default function ReadyAdminForm({ productId, productName, detailsPath, in
         </div>
         <label>
           {labels.centerStone}
-          <select name="readyToShipExcludesCenterStone" defaultValue={initial.readyToShipExcludesCenterStone}>
+          <select
+            name="readyToShipExcludesCenterStone"
+            value={specValues.readyToShipExcludesCenterStone}
+            onChange={changeSpec}
+          >
             {centerStoneOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
@@ -109,7 +120,16 @@ export default function ReadyAdminForm({ productId, productName, detailsPath, in
               {labels.specFields[label]}
               {unit === "caratUnit" ? ` (${labels.specFields.caratUnit})` : ""}
             </span>
-            {input ? (
+            {input?.type === "number" ? (
+              <input
+                {...input}
+                name={name}
+                value={totals[name] ?? specValues[name]}
+                readOnly={Object.hasOwn(totals, name)}
+                onChange={changeSpec}
+                aria-labelledby={`${name}-label`}
+              />
+            ) : input ? (
               <input {...input} name={name} defaultValue={initial[name]} aria-labelledby={`${name}-label`} />
             ) : (
               <select name={name} defaultValue={initial[name]} aria-labelledby={`${name}-label`}>

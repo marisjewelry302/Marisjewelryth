@@ -37,6 +37,27 @@ export function parseReadyToShipSpec({ name, input, choices }, value) {
   throw Object.assign(new Error(`Invalid Ready to Ship specification: ${name}.`), { status: 400 });
 }
 
+export function calculateReadyToShipDiamondTotals(specs) {
+  const sideCount = specs.readyToShipSideDiamondCount;
+  const sideCarat = specs.readyToShipSideDiamondCarat;
+  const centerCarat = specs.readyToShipCenterDiamondCarat;
+  const includesCenter = Number(centerCarat) > 0;
+  const sideOnly = specs.readyToShipExcludesCenterStone === "excluded" && !includesCenter;
+  const totals = {};
+
+  if (sideCount !== "" && (includesCenter || sideOnly)) {
+    totals.readyToShipDiamondCount = String(Number(sideCount) + Number(includesCenter));
+  }
+
+  if (includesCenter && (Number(sideCarat) > 0 || sideCount === "0")) {
+    totals.readyToShipTotalDiamondCarat = String(Number((Number(centerCarat) + Number(sideCarat)).toFixed(4)));
+  } else if (sideOnly && Number(sideCarat) > 0) {
+    totals.readyToShipTotalDiamondCarat = sideCarat;
+  }
+
+  return totals;
+}
+
 export function getReadyToShipSpecRows(specs, labels, locale, { featured } = {}) {
   const number = new Intl.NumberFormat(locale === "th" ? "th-TH" : "en-US", { maximumFractionDigits: 4 });
 
