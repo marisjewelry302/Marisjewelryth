@@ -7,9 +7,10 @@ import { createReadyToShipBagItem } from "../../lib/bag-store";
 import {
   getPublicProductAltText,
   getPublicProductPath,
+  isRingProduct,
   groupProductImagesByMetal
 } from "../../lib/product-display.js";
-import { canSelectReadyToShipRingSize } from "../../lib/ready-to-ship-catalogue";
+import { isValidUsSize } from "../../lib/ring-size";
 import { buildPageMetadata } from "../../lib/seo";
 import { uiText } from "../../lib/ui-text";
 import RequestQuoteClient from "../../request-quote/RequestQuoteClient";
@@ -82,7 +83,7 @@ export default async function ContactOrderPageView({ params, searchParams }) {
   if (source === "ready-to-ship") {
     const product = await readReadyToShipProductBySlug(decodedProductCode);
     if (!product) notFound();
-    const requestedRingSize = canSelectReadyToShipRingSize(product) && typeof size === "string" ? size : "";
+    const requestedRingSize = isRingProduct(product) && typeof size === "string" ? size : "";
     return (
       <RequestQuoteClient
         fixedItem={createReadyToShipBagItem(product, uiText.en.readyToShip.title, requestedRingSize)}
@@ -100,6 +101,7 @@ export default async function ContactOrderPageView({ params, searchParams }) {
       productImage={pickProductImage(product, metalKey)}
       productPath={product ? getPublicProductPath(product) : ""}
       initialMetal={product && metalKey ? METAL_OPTION_CODES[metalKey] : ""}
+      initialRingSize={product && isRingProduct(product) && typeof size === "string" && isValidUsSize(size) ? String(Number(size)) : ""}
     />
   );
 }

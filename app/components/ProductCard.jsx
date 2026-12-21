@@ -6,7 +6,7 @@ import { shopEn } from "../lib/ui-text-shop";
 import { formatProductPrice } from "../lib/collections";
 import { isOptimizableImageSrc } from "../lib/image-source";
 import {
-  formatPublicProductCode,
+  getProductHeading,
   getPublicProductAltText,
   getPublicProductDisplayName,
   getPublicProductPath
@@ -38,7 +38,7 @@ export default function ProductCard({ product, collectionLabel, collectionSlug =
   const { locale, t, href: localHref } = useShopLocale();
   const productPath = getPublicProductPath(product);
   const href = localHref(productPath);
-  const displayName = getPublicProductDisplayName(product, t.bag.kinds);
+  const { code: headingCode, name: displayName, language } = getProductHeading(product, locale, t.bag.kinds, t.catalogue.values);
   // The wishlist keeps the English name so a saved piece reads the same in either language.
   const storedDisplayName = getPublicProductDisplayName(product);
   const productCode = product.sku || displayName;
@@ -95,8 +95,8 @@ export default function ProductCard({ product, collectionLabel, collectionSlug =
       </a>
       <WishlistButton item={wishlistItem} />
       <div className="product-info">
-        <h3>{formatPublicProductCode(productCode)}</h3>
-        <p>{displayName}</p>
+        <h3>{headingCode}</h3>
+        <p lang={language}>{displayName}</p>
         <p>{formatProductPrice(product.basePrice, locale)}</p>
       </div>
     </article>

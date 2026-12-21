@@ -6,14 +6,14 @@ import { fill, localizePath } from "../lib/i18n";
 import { readReadyToShipProductBySlug } from "../lib/maris-database";
 import {
   formatPublicProductCode,
-  getPublicProductDisplayName,
+  getProductHeading,
   getPublicProductSeoTitle,
   getPublicProductSlug,
   groupProductImagesByMetal,
+  isRingProduct,
   localizeCatalogueValue
 } from "../lib/product-display";
 import {
-  canSelectReadyToShipRingSize,
   getReadyToShipCategoryPath,
   getReadyToShipProductCategory,
   getReadyToShipProductPath,
@@ -28,18 +28,14 @@ import {
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "../lib/seo";
 import { getReadyToShipSummary } from "../lib/ready-to-ship-specs";
 import { uiText } from "../lib/ui-text";
+import ProductHeading from "../components/ProductHeading";
+import ProductSpecGroups from "../components/ProductSpecGroups";
 import ReadyToShipActions from "./ReadyToShipActions";
 import ProductGallery from "../product/[slug]/ProductGallery";
 import ReadyToShipViewTracker from "./ReadyToShipViewTracker";
 import styles from "./ready-product-specs.module.css";
 
 const getProduct = cache((slug) => readReadyToShipProductBySlug(slug));
-
-const marquiseRingHeading = {
-  sku: "SR 0098 ER",
-  code: "SR 0098",
-  name: "Marquise Hidden Halo Engagement Ring"
-};
 
 export async function buildReadyToShipProductMetadata(params, locale) {
   const copy = uiText[locale];
@@ -66,12 +62,12 @@ export default async function ReadyToShipProductView({ params, locale }) {
 
   const category = getReadyToShipProductCategory(product);
   const code = formatPublicProductCode(product.sku);
-  const heading = code === marquiseRingHeading.sku ? marquiseRingHeading : null;
-  const name = heading?.name ?? getPublicProductDisplayName(product, copy.bag.kinds);
+  const heading = getProductHeading(product, locale, copy.bag.kinds, copy.catalogue.values);
+  const name = heading.name;
   const price = getReadyToShipPrice(product, locale);
   const priceLabel = formatReadyToShipPrice(price, locale);
   const centerShape = localizeCatalogueValue(product.specs.stoneShape, "shape", copy.catalogue.values);
-  const selectRingSize = canSelectReadyToShipRingSize(product);
+  const selectRingSize = isRingProduct(product);
   const { setting, diamonds } = getReadyToShipSummary(product, copy.readyToShip.specLabels, locale, centerShape, { hideSize: selectRingSize });
   const specGroups = [
     { title: copy.readyToShip.settingSpecs, rows: setting },
@@ -114,17 +110,7 @@ export default async function ReadyToShipProductView({ params, locale }) {
           </div>
           <div className="product-summary">
             <p className="product-kicker">{copy.readyToShip.title}</p>
-            {heading ? (
-              <div className={styles.productHeading}>
-                <h1 className={styles.productCode} data-product-title>{heading.code}</h1>
-                <p className={styles.productName} data-product-name lang="en">{name}</p>
-              </div>
-            ) : (
-              <>
-                <h1 data-product-title>{code}</h1>
-                <h2 data-product-name>{name}</h2>
-              </>
-            )}
+            <ProductHeading {...heading} />
             <p className="product-price" data-product-price>
               {price != null && product.readyToShipExcludesCenterStone
                 ? fill(copy.readyToShip.startingPriceWithoutCenterDiamond, { price: priceLabel })
@@ -137,23 +123,7 @@ export default async function ReadyToShipProductView({ params, locale }) {
             {(product.readyToShipDescription || specGroups.length > 0) && (
               <section className={styles.specifications} aria-labelledby="ready-product-specs">
                 <h3 className="product-kicker" id="ready-product-specs">{copy.readyToShip.specifications}</h3>
-                {specGroups.length > 0 && (
-                  <div className={styles.groups}>
-                    {specGroups.map(({ title, rows }) => (
-                      <div key={title} className={styles.group}>
-                        <h4>{title}</h4>
-                        <dl>
-                          {rows.map(([label, value]) => (
-                            <div key={label}>
-                              <dt>{label}</dt>
-                              <dd>{value}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <ProductSpecGroups groups={specGroups} />
                 {product.readyToShipDescription && <p className="product-description">{product.readyToShipDescription}</p>}
               </section>
             )}

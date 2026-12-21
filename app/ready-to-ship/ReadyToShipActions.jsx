@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getBagIdForProduct, readBag } from "../lib/bag-store";
-import { RING_SIZE_TABLE } from "../lib/ring-size";
+import RingSizeSelect from "../components/RingSizeSelect";
 import AddToBagButton from "../product/[slug]/AddToBagButton";
 import styles from "./ready-product-specs.module.css";
 
@@ -21,13 +21,7 @@ export default function ReadyToShipActions({ product, collectionLabel, quotePath
   return (
     <div className={styles.purchase}>
       {selectRingSize && (
-        <label className={styles.ringSize}>
-          <span className="sr-only">{sizeLabel}</span>
-          <select value={size} onChange={(event) => setSize(event.target.value)}>
-            <option value="">{sizeLabel}</option>
-            {RING_SIZE_TABLE.map(([us]) => <option key={us} value={us}>US {us}</option>)}
-          </select>
-        </label>
+        <RingSizeSelect size={size} setSize={setSize} label={sizeLabel} />
       )}
       <div className="product-actions">
         <a className="product-action is-primary is-contact" href={quoteHref}>{quoteLabel}</a>

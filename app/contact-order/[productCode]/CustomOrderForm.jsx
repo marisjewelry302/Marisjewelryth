@@ -131,12 +131,14 @@ function buildSelectedOptionSummary(options, copy) {
   ].filter(Boolean).join(" · ");
 }
 
-export default function CustomOrderForm({ productCode, productImage = null, productPath = "", initialMetal = "" }) {
+export default function CustomOrderForm({ productCode, productImage = null, productPath = "", initialMetal = "", initialRingSize = "" }) {
   const { t, href: localHref } = useShopLocale();
   const o = t.order;
-  const [options, setOptions] = useState(() => (
-    initialMetal ? { ...INITIAL_OPTIONS, metal: initialMetal } : INITIAL_OPTIONS
-  ));
+  const [options, setOptions] = useState(() => ({
+    ...INITIAL_OPTIONS,
+    metal: initialMetal,
+    ring_size: initialRingSize
+  }));
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const isThaiSize = options.ring_size_system === "th";
   // The same size in the other system, shown live while the customer types.

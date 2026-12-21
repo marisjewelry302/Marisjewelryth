@@ -1065,3 +1065,41 @@
     padding-bottom: calc(70px + env(safe-area-inset-bottom));
   }
 }
+
+.product-heading {
+  display: grid;
+  gap: 5px;
+  font-size: clamp(34px, 4vw, 46px);
+}
+
+.product-heading > .product-heading-code {
+  margin: 0;
+  color: var(--maris-ink);
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: 0.04em;
+}
+
+.product-heading > .product-heading-name {
+  margin: 0;
+  color: var(--maris-muted);
+  font-size: 0.5em;
+  line-height: 1.35;
+}
+
+@media (max-width: 480px) {
+  .product-heading > .product-heading-code {
+    font-size: 1em !important;
+  }
+}
+
+.product-ring-size select {
+  width: min(100%, 15rem);
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--maris-teal);
+  background: var(--maris-paper);
+  color: var(--maris-ink);
+  font: inherit;
+}
