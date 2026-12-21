@@ -1,4 +1,4 @@
-import { getPublicProductSlug } from "./product-display.js";
+import { getPublicProductKind, getPublicProductSlug } from "./product-display.js";
 
 export const READY_TO_SHIP_PATH = "/ready-to-ship";
 
@@ -24,6 +24,11 @@ export function getReadyToShipProductCategory(product) {
 
 export function getReadyToShipCategoryPath(category, base = READY_TO_SHIP_PATH) {
   return category ? `${base}/category/${category.key}` : base;
+}
+
+export function canSelectReadyToShipRingSize(product) {
+  return product.readyToShipSpecs?.readyToShipResizable === true
+    && ["ring", "wedding-band"].includes(getPublicProductKind(product));
 }
 
 export function getReadyToShipProductPath(product) {

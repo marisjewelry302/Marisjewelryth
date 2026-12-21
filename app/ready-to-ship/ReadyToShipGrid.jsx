@@ -19,7 +19,7 @@ import {
   getPublicProductAltText,
   getPublicProductDisplayName
 } from "../lib/product-display";
-import { getReadyToShipProductPath } from "../lib/ready-to-ship-catalogue";
+import { canSelectReadyToShipRingSize, getReadyToShipProductPath } from "../lib/ready-to-ship-catalogue";
 import { getReadyToShipSpecRows } from "../lib/ready-to-ship-specs";
 import { shopEn } from "../lib/ui-text-shop";
 import { trackEvent } from "../lib/track";
@@ -116,7 +116,10 @@ export default function ReadyToShipGrid({ products, loadFailed = false, category
           const priceLabel = formatReadyToShipPrice(price, locale);
           const showStartingPrice = price != null && product.readyToShipExcludesCenterStone;
           const highlights = getReadyToShipSpecRows(product.readyToShipSpecs, copy.specLabels, locale, { featured: true });
-          const specs = getReadyToShipSpecRows(product.readyToShipSpecs, copy.specLabels, locale, { featured: false });
+          const specs = getReadyToShipSpecRows(product.readyToShipSpecs, copy.specLabels, locale, {
+            featured: false,
+            hideSize: canSelectReadyToShipRingSize(product)
+          });
           const inBag = bagIds.includes(getBagIdForProduct(product));
 
           return (

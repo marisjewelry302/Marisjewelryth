@@ -15,6 +15,7 @@ import {
   getPublicProductPath
 } from "./product-display";
 import { localizePriceLabel } from "./i18n";
+import { isValidUsSize } from "./ring-size";
 import { getReadyToShipProductPath, READY_TO_SHIP_PATH } from "./ready-to-ship-catalogue";
 import { formatReadyToShipPrice, getReadyToShipCenterStoneNote, getReadyToShipPrice } from "./ready-to-ship-pricing";
 
@@ -296,9 +297,14 @@ export function createBagItem(product, collection) {
   };
 }
 
-export function createReadyToShipBagItem(product, collection) {
+export function createReadyToShipBagItem(product, collection, requestedRingSize) {
+  const item = createBagItem(product, collection);
+  if (isValidUsSize(requestedRingSize)) {
+    item.requestedRingSize = String(Number(requestedRingSize));
+    item.details.push(`US ${item.requestedRingSize}`);
+  }
   return {
-    ...createBagItem(product, collection),
+    ...item,
     href: getReadyToShipProductPath(product),
     readyToShipPricing: {
       usd: getReadyToShipPrice(product, "en") ?? null,

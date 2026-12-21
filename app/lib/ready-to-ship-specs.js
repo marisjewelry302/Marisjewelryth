@@ -58,8 +58,8 @@ export function calculateReadyToShipDiamondTotals(specs) {
   return totals;
 }
 
-export function getReadyToShipSummary(product, labels, locale, centerShape) {
-  const setting = getReadyToShipSpecRows(product.readyToShipSpecs, labels, locale, { group: "setting" });
+export function getReadyToShipSummary(product, labels, locale, centerShape, { hideSize = false } = {}) {
+  const setting = getReadyToShipSpecRows(product.readyToShipSpecs, labels, locale, { group: "setting", hideSize });
   const diamonds = getReadyToShipSpecRows(product.readyToShipSpecs, labels, locale, { group: "diamonds" });
   const values = new Map(diamonds);
   const center = values.get(labels.centerCarat);
@@ -77,12 +77,13 @@ export function getReadyToShipSummary(product, labels, locale, centerShape) {
   };
 }
 
-export function getReadyToShipSpecRows(specs, labels, locale, { featured, group } = {}) {
+export function getReadyToShipSpecRows(specs, labels, locale, { featured, group, hideSize = false } = {}) {
   const number = new Intl.NumberFormat(locale === "th" ? "th-TH" : "en-US", { maximumFractionDigits: 4 });
 
   return READY_TO_SHIP_SPEC_FIELDS.flatMap(({ name, label, input, choices, unit, featured: isFeatured, group: fieldGroup = "setting" }) => {
     if (featured !== undefined && featured !== Boolean(isFeatured)) return [];
     if (group && group !== fieldGroup) return [];
+    if (hideSize && (label === "ringSize" || label === "resizing")) return [];
     const value = specs?.[name];
     if (value == null || value === "") return [];
     if (choices) return choices.includes(value) ? [[labels[label], labels.metalColors[value]]] : [];

@@ -13,6 +13,7 @@ import {
   localizeCatalogueValue
 } from "../lib/product-display";
 import {
+  canSelectReadyToShipRingSize,
   getReadyToShipCategoryPath,
   getReadyToShipProductCategory,
   getReadyToShipProductPath,
@@ -27,7 +28,7 @@ import {
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "../lib/seo";
 import { getReadyToShipSummary } from "../lib/ready-to-ship-specs";
 import { uiText } from "../lib/ui-text";
-import AddToBagButton from "../product/[slug]/AddToBagButton";
+import ReadyToShipActions from "./ReadyToShipActions";
 import ProductGallery from "../product/[slug]/ProductGallery";
 import ReadyToShipViewTracker from "./ReadyToShipViewTracker";
 import styles from "./ready-product-specs.module.css";
@@ -70,7 +71,8 @@ export default async function ReadyToShipProductView({ params, locale }) {
   const price = getReadyToShipPrice(product, locale);
   const priceLabel = formatReadyToShipPrice(price, locale);
   const centerShape = localizeCatalogueValue(product.specs.stoneShape, "shape", copy.catalogue.values);
-  const { setting, diamonds } = getReadyToShipSummary(product, copy.readyToShip.specLabels, locale, centerShape);
+  const selectRingSize = canSelectReadyToShipRingSize(product);
+  const { setting, diamonds } = getReadyToShipSummary(product, copy.readyToShip.specLabels, locale, centerShape, { hideSize: selectRingSize });
   const specGroups = [
     { title: copy.readyToShip.settingSpecs, rows: setting },
     { title: copy.readyToShip.diamondSpecs, rows: diamonds }
@@ -155,12 +157,14 @@ export default async function ReadyToShipProductView({ params, locale }) {
                 {product.readyToShipDescription && <p className="product-description">{product.readyToShipDescription}</p>}
               </section>
             )}
-            <div className="product-actions">
-              <a className="product-action is-primary is-contact" href={localizePath(quotePath, locale)}>
-                {copy.readyToShip.requestQuote}
-              </a>
-              <AddToBagButton product={product} collectionLabel={uiText.en.readyToShip.title} readyToShip />
-            </div>
+            <ReadyToShipActions
+              product={product}
+              collectionLabel={uiText.en.readyToShip.title}
+              quotePath={localizePath(quotePath, locale)}
+              selectRingSize={selectRingSize}
+              sizeLabel={copy.readyToShip.selectRingSize}
+              quoteLabel={copy.readyToShip.requestQuote}
+            />
             <p className="product-note">{copy.readyToShip.note}</p>
           </div>
         </div>

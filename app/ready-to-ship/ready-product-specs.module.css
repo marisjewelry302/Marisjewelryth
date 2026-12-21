@@ -94,3 +94,18 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
+
+.purchase {
+  display: grid;
+  gap: 12px;
+}
+
+.ringSize select {
+  width: min(100%, 15rem);
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--maris-teal);
+  background: var(--maris-paper);
+  color: var(--maris-ink);
+  font: inherit;
+}

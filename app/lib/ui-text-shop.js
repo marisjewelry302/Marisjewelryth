@@ -37,6 +37,7 @@ export const shopEn = {
     categoryEmpty: "No ready-to-ship pieces are available in this category right now.",
     requestQuote: "Request a quote",
     startingPriceWithoutCenterDiamond: "Starting at {price}, excluding the center diamond",
+    selectRingSize: "Select US size",
     specLabels: {
       metalColor: "Color",
       centerDiamond: "Center diamond",
@@ -546,6 +547,7 @@ export const shopTh = {
     categoryEmpty: "ขณะนี้ยังไม่มีสินค้าพร้อมส่งในหมวดนี้",
     requestQuote: "ขอใบเสนอราคา",
     startingPriceWithoutCenterDiamond: "ราคาเริ่มต้น {price} ไม่รวมเพชรยอด",
+    selectRingSize: "เลือกไซส์ US",
     specLabels: {
       metalColor: "สี",
       centerDiamond: "เพชรยอด",
