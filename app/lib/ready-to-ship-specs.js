@@ -4,15 +4,15 @@ const metalColors = ["white-gold", "yellow-gold", "rose-gold", "platinum", "pall
 
 export const READY_TO_SHIP_SPEC_FIELDS = [
   { name: "readyToShipMetalColor", column: "ready_to_ship_metal_color", label: "metalColor", choices: metalColors, featured: true },
-  { name: "readyToShipSideDiamondCount", column: "ready_to_ship_side_diamond_count", label: "sideDiamondCount", input: diamondCountInput, unit: "piecesUnit", featured: true },
-  { name: "readyToShipSideDiamondDetails", column: "ready_to_ship_side_diamond_details", label: "sideDiamondDetails", input: { type: "text", maxLength: 300 }, featured: true },
-  { name: "readyToShipSideDiamondCarat", column: "ready_to_ship_side_diamond_carat", label: "sideDiamondCarat", input: caratInput, unit: "caratUnit", featured: true },
+  { name: "readyToShipSideDiamondCount", group: "diamonds", column: "ready_to_ship_side_diamond_count", label: "sideDiamondCount", input: diamondCountInput, unit: "piecesUnit", featured: true },
+  { name: "readyToShipSideDiamondDetails", group: "diamonds", column: "ready_to_ship_side_diamond_details", label: "sideDiamondDetails", input: { type: "text", maxLength: 300 }, featured: true },
+  { name: "readyToShipSideDiamondCarat", group: "diamonds", column: "ready_to_ship_side_diamond_carat", label: "sideDiamondCarat", input: caratInput, unit: "caratUnit", featured: true },
   { name: "readyToShipSetting", column: "ready_to_ship_setting", label: "setting", input: { type: "text", maxLength: 140 } },
   { name: "readyToShipRingSize", column: "ready_to_ship_ring_size", label: "ringSize", input: { type: "text", maxLength: 60 } },
   { name: "readyToShipResizable", column: "ready_to_ship_resizable", label: "resizing" },
-  { name: "readyToShipDiamondCount", column: "ready_to_ship_diamond_count", label: "diamondCount", input: diamondCountInput, unit: "piecesUnit" },
-  { name: "readyToShipTotalDiamondCarat", column: "ready_to_ship_total_diamond_carat", label: "totalCarat", input: caratInput, unit: "caratUnit" },
-  { name: "readyToShipCenterDiamondCarat", column: "ready_to_ship_center_diamond_carat", label: "centerCarat", input: caratInput, unit: "caratUnit" }
+  { name: "readyToShipDiamondCount", group: "diamonds", column: "ready_to_ship_diamond_count", label: "diamondCount", input: diamondCountInput, unit: "piecesUnit" },
+  { name: "readyToShipTotalDiamondCarat", group: "diamonds", column: "ready_to_ship_total_diamond_carat", label: "totalCarat", input: caratInput, unit: "caratUnit" },
+  { name: "readyToShipCenterDiamondCarat", group: "diamonds", column: "ready_to_ship_center_diamond_carat", label: "centerCarat", input: caratInput, unit: "caratUnit" }
 ];
 
 export function parseReadyToShipSpec({ name, input, choices }, value) {
@@ -58,16 +58,17 @@ export function calculateReadyToShipDiamondTotals(specs) {
   return totals;
 }
 
-export function getReadyToShipSpecRows(specs, labels, locale, { featured } = {}) {
+export function getReadyToShipSpecRows(specs, labels, locale, { featured, group } = {}) {
   const number = new Intl.NumberFormat(locale === "th" ? "th-TH" : "en-US", { maximumFractionDigits: 4 });
 
-  return READY_TO_SHIP_SPEC_FIELDS.flatMap(({ name, label, input, choices, unit, featured: isFeatured }) => {
+  return READY_TO_SHIP_SPEC_FIELDS.flatMap(({ name, label, input, choices, unit, featured: isFeatured, group: fieldGroup = "setting" }) => {
     if (featured !== undefined && featured !== Boolean(isFeatured)) return [];
+    if (group && group !== fieldGroup) return [];
     const value = specs?.[name];
     if (value == null || value === "") return [];
     if (choices) return choices.includes(value) ? [[labels[label], labels.metalColors[value]]] : [];
     if (!input) return [[labels[label], value ? labels.resizingYes : labels.resizingNo]];
     if (input.type === "text") return [[labels[label], value]];
-    return [[labels[label], `${number.format(value)} ${unit}`]];
+    return [[labels[label], `${number.format(value)} ${labels[unit]}`]];
   });
 }

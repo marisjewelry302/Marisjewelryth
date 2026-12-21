@@ -1,0 +1,68 @@
+.specifications {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.specifications > :is(h3, p) {
+  margin: 0;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.group {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--maris-blush) 65%, transparent);
+  background: var(--maris-paper);
+}
+
+.group h4 {
+  margin: 0 0 6px;
+  color: var(--maris-teal);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.group dl {
+  margin: 0;
+}
+
+.group dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: 10px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-top: 1px solid color-mix(in srgb, var(--maris-blush) 50%, transparent);
+}
+
+.group dl > div:last-child {
+  padding-bottom: 0;
+}
+
+.group dt,
+.group dd {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.group dt {
+  color: var(--maris-muted);
+}
+
+.group dd {
+  max-inline-size: 9rem;
+  text-align: end;
+  color: var(--maris-ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}

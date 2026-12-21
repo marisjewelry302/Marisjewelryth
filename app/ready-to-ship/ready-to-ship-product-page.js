@@ -29,6 +29,7 @@ import { uiText } from "../lib/ui-text";
 import AddToBagButton from "../product/[slug]/AddToBagButton";
 import ProductGallery from "../product/[slug]/ProductGallery";
 import ReadyToShipViewTracker from "./ReadyToShipViewTracker";
+import styles from "./ready-product-specs.module.css";
 
 const getProduct = cache((slug) => readReadyToShipProductBySlug(slug));
 
@@ -60,7 +61,14 @@ export default async function ReadyToShipProductView({ params, locale }) {
   const name = getPublicProductDisplayName(product, copy.bag.kinds);
   const price = getReadyToShipPrice(product, locale);
   const priceLabel = formatReadyToShipPrice(price, locale);
-  const specs = getReadyToShipSpecRows(product.readyToShipSpecs, copy.readyToShip.specLabels, locale);
+  const specGroups = [
+    ["setting", copy.readyToShip.settingSpecs],
+    ["diamonds", copy.readyToShip.diamondSpecs]
+  ].map(([group, title]) => ({
+    group,
+    title,
+    rows: getReadyToShipSpecRows(product.readyToShipSpecs, copy.readyToShip.specLabels, locale, { group })
+  })).filter(({ rows }) => rows.length > 0);
   const compareAtPrice = locale === "th" && product.readyToShipPriceThb == null ? product.compareAtPrice : null;
   const centerStoneNote = product.readyToShipExcludesCenterStone
     ? getReadyToShipStartingPriceNote(locale)
@@ -109,15 +117,27 @@ export default async function ReadyToShipProductView({ params, locale }) {
               <p className="product-note"><span className="sr-only">{copy.readyToShip.wasLabel} </span><del>{formatReadyToShipPrice(compareAtPrice, locale)}</del></p>
             )}
             {centerStoneNote && <p className="product-note">{centerStoneNote}</p>}
-            {(product.readyToShipDescription || specs.length > 0) && (
-              <section className="product-spec-block" aria-labelledby="ready-product-specs">
+            {(product.readyToShipDescription || specGroups.length > 0) && (
+              <section className={styles.specifications} aria-labelledby="ready-product-specs">
                 <h3 className="product-kicker" id="ready-product-specs">{copy.readyToShip.specifications}</h3>
-                {specs.length > 0 && (
-                  <dl className="product-specs">
-                    {specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-                  </dl>
+                {product.readyToShipDescription && <p className="product-description">{product.readyToShipDescription}</p>}
+                {specGroups.length > 0 && (
+                  <div className={styles.groups}>
+                    {specGroups.map(({ group, title, rows }) => (
+                      <div key={group} className={styles.group}>
+                        <h4>{title}</h4>
+                        <dl>
+                          {rows.map(([label, value]) => (
+                            <div key={label}>
+                              <dt>{label}</dt>
+                              <dd>{value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    ))}
+                  </div>
                 )}
-                {product.readyToShipDescription && <p className="product-note">{product.readyToShipDescription}</p>}
               </section>
             )}
             <div className="product-actions">
