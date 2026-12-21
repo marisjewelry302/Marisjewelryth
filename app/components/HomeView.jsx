@@ -10,7 +10,7 @@ import RingGuideBanner from "../ring-guide/RingGuideBanner";
 import { HOME_FAQS_TH, homeCopy } from "../lib/home-copy";
 import { THAI_LOCALE, localizePath } from "../lib/i18n";
 import { readPublicBestSellerProducts, readPublicCatalogueProducts } from "../lib/maris-database.js";
-import { getPublicProductDisplayName, getPublicProductPath } from "../lib/product-display.js";
+import { getProductHeading, getPublicProductPath } from "../lib/product-display.js";
 import {
   HOME_FAQS,
   buildBreadcrumbJsonLd,
@@ -51,7 +51,7 @@ const shopCategoryItems = [
 ];
 
 function getAtelierProductLabel(product) {
-  return getPublicProductDisplayName(product);
+  return getProductHeading(product, "en").name;
 }
 
 async function getFeaturedProducts() {
@@ -160,7 +160,7 @@ export default async function HomeView({ locale = "en" }) {
                     <span className="atelier-product__image-fallback">{c.imageSoon}</span>
                   )}
                   <span className="atelier-product__meta">
-                    <span>{product.sku}</span>
+                    <span>{getProductHeading(product, locale).code}</span>
                     <strong>{getAtelierProductLabel(product)}</strong>
                   </span>
                 </a>

@@ -17,10 +17,12 @@ import {
 import {
   formatPublicProductCode,
   getPublicProductAltText,
-  getPublicProductDisplayName
+  getProductHeading,
+  isRingProduct,
+  localizeCatalogueValue
 } from "../lib/product-display";
 import { getReadyToShipProductPath } from "../lib/ready-to-ship-catalogue";
-import { getReadyToShipSpecRows } from "../lib/ready-to-ship-specs";
+import { getReadyToShipSummary } from "../lib/ready-to-ship-specs";
 import { shopEn } from "../lib/ui-text-shop";
 import { trackEvent } from "../lib/track";
 import CatalogueEmptyLinks from "../components/CatalogueEmptyLinks";
@@ -101,8 +103,7 @@ export default function ReadyToShipGrid({ products, loadFailed = false, category
       </p>
       <ul className={styles.grid}>
         {products.map((product, index) => {
-          const code = formatPublicProductCode(product.sku);
-          const name = getPublicProductDisplayName(product, t.bag.kinds);
+          const { code, name, language } = getProductHeading(product, locale, t.bag.kinds, t.catalogue.values);
           const image = String(product.primaryImageUrl || product.coverImageUrl || "").trim() || FALLBACK_IMAGE;
           const price = getReadyToShipPrice(product, locale);
           const compareAtPrice = locale === "th" && product.readyToShipPriceThb == null
@@ -115,8 +116,12 @@ export default function ReadyToShipGrid({ products, loadFailed = false, category
           });
           const priceLabel = formatReadyToShipPrice(price, locale);
           const showStartingPrice = price != null && product.readyToShipExcludesCenterStone;
-          const highlights = getReadyToShipSpecRows(product.readyToShipSpecs, copy.specLabels, locale, { featured: true });
-          const specs = getReadyToShipSpecRows(product.readyToShipSpecs, copy.specLabels, locale, { featured: false });
+          const centerShape = localizeCatalogueValue(product.specs?.stoneShape, "shape", t.catalogue.values);
+          const selectRingSize = isRingProduct(product);
+          const { setting, diamonds } = getReadyToShipSummary(product, copy.specLabels, locale, centerShape, {
+            hideSize: selectRingSize
+          });
+          const specs = [...setting, ...diamonds];
           const inBag = bagIds.includes(getBagIdForProduct(product));
 
           return (
@@ -140,7 +145,7 @@ export default function ReadyToShipGrid({ products, loadFailed = false, category
               </Link>
               <div className={styles.info}>
                 <h2 className={styles.code}>{code}</h2>
-                <p className={styles.name}>{name}</p>
+                <p className={styles.name} lang={language}>{name}</p>
                 <p className={styles.price}>
                   {!showStartingPrice && <span className="sr-only">{copy.nowLabel}: </span>}
                   <strong className={styles.now}>
@@ -156,11 +161,6 @@ export default function ReadyToShipGrid({ products, loadFailed = false, category
                 {centerStoneNote && price != null && !showStartingPrice && (
                   <p className={styles.name}>{centerStoneNote}</p>
                 )}
-                {highlights.length > 0 && (
-                  <dl className={styles.specs}>
-                    {highlights.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-                  </dl>
-                )}
                 {(product.readyToShipDescription || specs.length > 0) && (
                   <details className={styles.name}>
                     <summary>{copy.specifications}</summary>
@@ -173,6 +173,11 @@ export default function ReadyToShipGrid({ products, loadFailed = false, category
                   </details>
                 )}
               </div>
+              {selectRingSize && !inBag ? (
+                <Link className={styles.action} href={localHref(getReadyToShipProductPath(product))}>
+                  {copy.selectRingSize}
+                </Link>
+              ) : (
               <button
                 type="button"
                 className={`${styles.action}${inBag ? ` ${styles.added}` : ""}`}
@@ -182,6 +187,7 @@ export default function ReadyToShipGrid({ products, loadFailed = false, category
               >
                 {inBag ? t.product.addedToBag : t.product.addToBag}
               </button>
+              )}
             </li>
           );
         })}

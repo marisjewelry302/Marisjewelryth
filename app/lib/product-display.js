@@ -71,7 +71,7 @@ export function getPublicProductKind(product = {}) {
     return "wedding-band";
   }
 
-  if (sku.startsWith("SR") || searchText.includes("ring")) {
+  if (sku.startsWith("SR") || searchText.includes("ring") || searchText.includes("wedding-set")) {
     return "ring";
   }
 
@@ -116,6 +116,31 @@ export function formatPublicProductCode(sku) {
 // "SR 0015 WB" and "SR 0015 WS" its matching bands. Those siblings are the
 // pieces a customer looking at one of them most plausibly wants next.
 const SIBLING_SUFFIX_ORDER = ["ER", "WB", "WS"];
+
+export function isRingProduct(product) {
+  return ["ring", "wedding-band"].includes(getPublicProductKind(product));
+}
+
+export function getProductHeading(product, locale, kindNames, catalogueValues) {
+  const parsed = parsePublicProductCode(product.sku);
+  const code = parsed ? `${parsed.prefix} ${parsed.digits}` : formatPublicProductCode(product.sku);
+  if (formatPublicProductCode(product.sku) === "SR 0098 ER") {
+    return { code, name: "Marquise Hidden Halo Engagement Ring", language: "en" };
+  }
+
+  const storedName = getMeaningfulText(product.name);
+  if (storedName && toPublicProductSlug(storedName) !== getPublicProductSlug(product)
+    && hasThaiText(storedName) === (locale === "th")) {
+    return { code, name: storedName };
+  }
+
+  const kind = getPublicProductDisplayName(product, kindNames);
+  const shape = localizeCatalogueValue(getMeaningfulText(product.specs?.stoneShape), "shape", catalogueValues);
+  const name = shape && !kind.toLowerCase().includes(shape.toLowerCase())
+    ? (locale === "th" ? `${kind} ${shape}` : `${shape} ${kind}`)
+    : kind;
+  return { code: code || kind, name };
+}
 
 export function isSiblingProductCode(sku, otherSku) {
   const code = parsePublicProductCode(sku);

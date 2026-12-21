@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useLocale } from "./hooks/useLocale";
 import { isOptimizableImageSrc } from "./lib/image-source";
-import { formatPublicProductCode, getPublicProductDisplayName } from "./lib/product-display";
+import { shopEn, shopTh } from "./lib/ui-text-shop";
+import { getProductHeading } from "./lib/product-display";
 
 const BEST_SELLER_SLOT_COUNT = 7;
 
@@ -18,19 +19,20 @@ const DRAG_CLICK_THRESHOLD_PX = 8;
 // Fraction of a card the pointer must travel to commit to the next card.
 const DRAG_COMMIT_RATIO = 0.18;
 
-function normalizeBestSellerItems(items) {
+function normalizeBestSellerItems(items, locale, copy) {
   const normalizedItems = (Array.isArray(items) ? items : [])
     .map((item, index) => {
       const productPath = item?.slug || item?.sku || "";
-      const productLabel = item?.name || item?.sku || "";
+      const heading = item?.sku ? getProductHeading(item, locale, copy.bag.kinds, copy.catalogue.values) : null;
+      const productLabel = heading?.name || item?.name || item?.sku || "";
       const imageSrc = item?.primaryImageUrl || item?.images?.[0]?.imageUrl || "";
 
       return {
         id: item?.id || item?.sku || `best-seller-product-${index + 1}`,
         label: productLabel,
         // Same two lines as the New Arrival cards: product code, then product type.
-        code: item?.sku ? formatPublicProductCode(item.sku) : "",
-        title: item?.sku ? getPublicProductDisplayName(item) : "",
+        code: heading?.code || "",
+        title: heading?.name || "",
         imageSrc,
         imageAlt: item?.images?.[0]?.altText || productLabel,
         href: productPath ? `/product/${encodeURIComponent(productPath)}` : ""
@@ -43,10 +45,10 @@ function normalizeBestSellerItems(items) {
 }
 
 export default function BestSellerSection({ items = [] }) {
-  const { t, href: localHref } = useLocale();
+  const { locale, t, href: localHref } = useLocale();
   const trackRef = useRef(null);
   const carouselRef = useRef(null);
-  const bestSellerItems = useMemo(() => normalizeBestSellerItems(items), [items]);
+  const bestSellerItems = useMemo(() => normalizeBestSellerItems(items, locale, locale === "th" ? shopTh : shopEn), [items, locale]);
   const realSetStart = bestSellerItems.length;
   const initialFocusIndex = realSetStart + (bestSellerItems.length > 1 ? 1 : 0);
   const [slideIndex, setSlideIndex] = useState(initialFocusIndex);

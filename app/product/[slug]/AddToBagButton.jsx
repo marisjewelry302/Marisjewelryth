@@ -9,31 +9,41 @@ import { formatPublicProductCode } from "../../lib/product-display";
 import { getReadyToShipPrice } from "../../lib/ready-to-ship-pricing";
 import { trackEvent } from "../../lib/track";
 
-export default function AddToBagButton({ product, collectionLabel, readyToShip = false }) {
+export default function AddToBagButton({ product, collectionLabel, readyToShip = false, requestedRingSize }) {
   const { locale, t } = useShopLocale();
   const copy = t.product;
   const { customer } = useCustomerSession();
   const productId = getBagIdForProduct(product);
-  const [isAdded, setIsAdded] = useState(false);
+  const [bagItem, setBagItem] = useState(null);
+  const matchesSize = (item) => requestedRingSize === undefined || (item.requestedRingSize || "") === requestedRingSize;
+  const isAdded = Boolean(bagItem && matchesSize(bagItem));
 
   useEffect(() => {
-    setIsAdded(readBag().some((item) => item.id === productId));
+    setBagItem(readBag().find((item) => item.id === productId) || null);
   }, [productId]);
 
   async function toggleBag() {
     // Reads the bag again inside the update, so a signed-in customer's saved bag
     // is merged in first and the toggle applies to the real current state.
     const createItem = readyToShip ? createReadyToShipBagItem : createBagItem;
-    const next = await updateBag((bag) => (
-      bag.some((item) => item.id === productId)
-        ? bag.filter((item) => item.id !== productId)
-        : [createItem(product, collectionLabel), ...bag]
-    ), { customerId: customer?.id || "" });
+    let isNewItem = false;
+    const next = await updateBag((bag) => {
+      const existing = bag.find((item) => item.id === productId);
+      if (existing && matchesSize(existing)) return bag.filter((item) => item.id !== productId);
 
-    const added = next.some((item) => item.id === productId);
-    setIsAdded(added);
+      const item = createItem(product, collectionLabel, requestedRingSize);
+      if (existing) {
+        return bag.map((entry) => entry === existing ? { ...item, quantity: entry.quantity } : entry);
+      }
 
-    if (readyToShip && added) {
+      isNewItem = true;
+      return [item, ...bag];
+    }, { customerId: customer?.id || "" });
+
+    const added = next.find((item) => item.id === productId);
+    setBagItem(added || null);
+
+    if (readyToShip && isNewItem && added) {
       trackEvent("add_to_cart", {
         item_id: formatPublicProductCode(product.sku),
         price: getReadyToShipPrice(product, locale)

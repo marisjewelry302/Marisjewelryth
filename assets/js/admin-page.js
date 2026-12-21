@@ -3526,6 +3526,7 @@
           </select>
         </label>
 
+        <a id="modal-product-specs-link" class="admin-secondary" target="_blank" rel="noopener" hidden>${escapeHtml(t("modal.editCompactSpecs"))}</a>
         <p class="modal-gallery-hint">${escapeHtml(t("modal.specsHint"))}</p>
         <div class="modal-grid">
           ${PRODUCT_SPEC_FIELDS.map(({ modalId, label, placeholder }) => `
@@ -3732,6 +3733,10 @@
     modal.dataset.productId = product.id;
     modal.dataset.productCode = getProductSku(product);
     modal.dataset.productMetadata = JSON.stringify(getProductMetadata(product));
+
+    const specsLink = document.getElementById("modal-product-specs-link");
+    specsLink.hidden = !product.id;
+    if (product.id) specsLink.href = `/admin/ready-to-ship/${encodeURIComponent(product.id)}/edit`;
 
     // Fill fields
     document.getElementById("modal-field-sku").value = getProductSku(product);

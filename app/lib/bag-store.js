@@ -15,6 +15,7 @@ import {
   getPublicProductPath
 } from "./product-display";
 import { localizePriceLabel } from "./i18n";
+import { isValidUsSize } from "./ring-size";
 import { getReadyToShipProductPath, READY_TO_SHIP_PATH } from "./ready-to-ship-catalogue";
 import { formatReadyToShipPrice, getReadyToShipCenterStoneNote, getReadyToShipPrice } from "./ready-to-ship-pricing";
 
@@ -281,12 +282,14 @@ export function clearLocalWishlist() {
 
 // The item a product becomes in the bag. Only language-neutral data is stored
 // (code, kind, English collection title); names are derived when it renders.
-export function createBagItem(product, collection) {
+export function createBagItem(product, collection, requestedRingSize) {
+  const ringSize = isValidUsSize(requestedRingSize) ? String(Number(requestedRingSize)) : "";
   return {
     id: getBagIdForProduct(product),
     title: product.sku,
     kind: getPublicProductKind(product),
-    details: [getPublicProductDisplayName(product)],
+    details: [getPublicProductDisplayName(product), ...(ringSize ? [`US ${ringSize}`] : [])],
+    ...(ringSize ? { requestedRingSize: ringSize } : {}),
     image: product.primaryImageUrl,
     href: getPublicProductPath(product),
     collection,
@@ -296,9 +299,9 @@ export function createBagItem(product, collection) {
   };
 }
 
-export function createReadyToShipBagItem(product, collection) {
+export function createReadyToShipBagItem(product, collection, requestedRingSize) {
   return {
-    ...createBagItem(product, collection),
+    ...createBagItem(product, collection, requestedRingSize),
     href: getReadyToShipProductPath(product),
     readyToShipPricing: {
       usd: getReadyToShipPrice(product, "en") ?? null,

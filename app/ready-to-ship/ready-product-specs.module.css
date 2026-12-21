@@ -1,0 +1,14 @@
+.specifications {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.specifications > :is(h3, p) {
+  margin: 0;
+}
+
+.purchase {
+  display: grid;
+  gap: 12px;
+}

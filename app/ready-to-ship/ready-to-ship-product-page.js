@@ -6,10 +6,12 @@ import { fill, localizePath } from "../lib/i18n";
 import { readReadyToShipProductBySlug } from "../lib/maris-database";
 import {
   formatPublicProductCode,
-  getPublicProductDisplayName,
+  getProductHeading,
   getPublicProductSeoTitle,
   getPublicProductSlug,
-  groupProductImagesByMetal
+  groupProductImagesByMetal,
+  isRingProduct,
+  localizeCatalogueValue
 } from "../lib/product-display";
 import {
   getReadyToShipCategoryPath,
@@ -24,11 +26,14 @@ import {
   getReadyToShipStartingPriceNote
 } from "../lib/ready-to-ship-pricing";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "../lib/seo";
-import { getReadyToShipSpecRows } from "../lib/ready-to-ship-specs";
+import { getReadyToShipSummary } from "../lib/ready-to-ship-specs";
 import { uiText } from "../lib/ui-text";
-import AddToBagButton from "../product/[slug]/AddToBagButton";
+import ProductHeading from "../components/ProductHeading";
+import ProductSpecGroups from "../components/ProductSpecGroups";
+import ReadyToShipActions from "./ReadyToShipActions";
 import ProductGallery from "../product/[slug]/ProductGallery";
 import ReadyToShipViewTracker from "./ReadyToShipViewTracker";
+import styles from "./ready-product-specs.module.css";
 
 const getProduct = cache((slug) => readReadyToShipProductBySlug(slug));
 
@@ -57,10 +62,17 @@ export default async function ReadyToShipProductView({ params, locale }) {
 
   const category = getReadyToShipProductCategory(product);
   const code = formatPublicProductCode(product.sku);
-  const name = getPublicProductDisplayName(product, copy.bag.kinds);
+  const heading = getProductHeading(product, locale, copy.bag.kinds, copy.catalogue.values);
+  const name = heading.name;
   const price = getReadyToShipPrice(product, locale);
   const priceLabel = formatReadyToShipPrice(price, locale);
-  const specs = getReadyToShipSpecRows(product.readyToShipSpecs, copy.readyToShip.specLabels, locale);
+  const centerShape = localizeCatalogueValue(product.specs.stoneShape, "shape", copy.catalogue.values);
+  const selectRingSize = isRingProduct(product);
+  const { setting, diamonds } = getReadyToShipSummary(product, copy.readyToShip.specLabels, locale, centerShape, { hideSize: selectRingSize });
+  const specGroups = [
+    { title: copy.readyToShip.settingSpecs, rows: setting },
+    { title: copy.readyToShip.diamondSpecs, rows: diamonds }
+  ].filter(({ rows }) => rows.length > 0);
   const compareAtPrice = locale === "th" && product.readyToShipPriceThb == null ? product.compareAtPrice : null;
   const centerStoneNote = product.readyToShipExcludesCenterStone
     ? getReadyToShipStartingPriceNote(locale)
@@ -98,8 +110,7 @@ export default async function ReadyToShipProductView({ params, locale }) {
           </div>
           <div className="product-summary">
             <p className="product-kicker">{copy.readyToShip.title}</p>
-            <h1 data-product-title>{code}</h1>
-            <h2 data-product-name>{name}</h2>
+            <ProductHeading {...heading} />
             <p className="product-price" data-product-price>
               {price != null && product.readyToShipExcludesCenterStone
                 ? fill(copy.readyToShip.startingPriceWithoutCenterDiamond, { price: priceLabel })
@@ -109,23 +120,21 @@ export default async function ReadyToShipProductView({ params, locale }) {
               <p className="product-note"><span className="sr-only">{copy.readyToShip.wasLabel} </span><del>{formatReadyToShipPrice(compareAtPrice, locale)}</del></p>
             )}
             {centerStoneNote && <p className="product-note">{centerStoneNote}</p>}
-            {(product.readyToShipDescription || specs.length > 0) && (
-              <section className="product-spec-block" aria-labelledby="ready-product-specs">
+            {(product.readyToShipDescription || specGroups.length > 0) && (
+              <section className={styles.specifications} aria-labelledby="ready-product-specs">
                 <h3 className="product-kicker" id="ready-product-specs">{copy.readyToShip.specifications}</h3>
-                {specs.length > 0 && (
-                  <dl className="product-specs">
-                    {specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-                  </dl>
-                )}
-                {product.readyToShipDescription && <p className="product-note">{product.readyToShipDescription}</p>}
+                <ProductSpecGroups groups={specGroups} />
+                {product.readyToShipDescription && <p className="product-description">{product.readyToShipDescription}</p>}
               </section>
             )}
-            <div className="product-actions">
-              <a className="product-action is-primary is-contact" href={localizePath(quotePath, locale)}>
-                {copy.readyToShip.requestQuote}
-              </a>
-              <AddToBagButton product={product} collectionLabel={uiText.en.readyToShip.title} readyToShip />
-            </div>
+            <ReadyToShipActions
+              product={product}
+              collectionLabel={uiText.en.readyToShip.title}
+              quotePath={localizePath(quotePath, locale)}
+              selectRingSize={selectRingSize}
+              sizeLabel={copy.readyToShip.selectRingSize}
+              quoteLabel={copy.readyToShip.requestQuote}
+            />
             <p className="product-note">{copy.readyToShip.note}</p>
           </div>
         </div>

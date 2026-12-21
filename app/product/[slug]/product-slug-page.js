@@ -5,6 +5,8 @@ import {
   getMeaningfulText,
   getPublicProductAltText,
   getPublicProductDisplayName,
+  getProductHeading,
+  isRingProduct,
   getPublicProductPath,
   getPublicProductSeoTitle,
   getPublicProductSlug,
@@ -16,8 +18,10 @@ import {
 import JsonLd from "../../components/JsonLd";
 import WishlistButton from "../../components/WishlistButton";
 import ProductGallery from "./ProductGallery";
-import { ProductContactLink, ProductMetalProvider, ProductMetalSelector } from "./ProductMetalContext";
-import AddToBagButton from "./AddToBagButton";
+import { ProductBagAction, ProductContactLink, ProductMetalProvider, ProductMetalSelector, ProductRingSizeSelector } from "./ProductMetalContext";
+import ProductHeading from "../../components/ProductHeading";
+import ProductSpecGroups from "../../components/ProductSpecGroups";
+import { getReadyToShipSummary } from "../../lib/ready-to-ship-specs";
 import SocialIcon from "../../components/SocialIcon";
 import { getSocialLink } from "../../lib/social-links";
 import {
@@ -147,7 +151,9 @@ export async function ProductPageView({ params, locale = "en" }) {
   const storedCollectionLabel = uiText.en.collections[product.collection]?.title || product.category || "Maris Jewelry";
   // What the bag and wishlist store stays English; what the page shows is in the page language.
   const storedDisplayName = getPublicProductDisplayName(product);
-  const displayName = getPublicProductDisplayName(product, copy.bag.kinds);
+  const heading = getProductHeading(product, locale, copy.bag.kinds, copy.catalogue.values);
+  const displayName = heading.name;
+  const selectRingSize = isRingProduct(product);
   const localizeValue = (group, value) => localizeCatalogueValue(value, group, copy.catalogue.values);
   const productCode = formatPublicProductCode(product.sku);
   const collectionLine = getMeaningfulText(product.collectionName);
@@ -163,11 +169,18 @@ export async function ProductPageView({ params, locale = "en" }) {
           : getMeaningfulText(product.specs?.[key])
     }))
     .filter((spec) => spec.value);
-  const gemStones = product.gemReport?.stones || [];
+  const centerShape = localizeValue("shape", getMeaningfulText(product.specs?.stoneShape));
+  const { setting, diamonds } = getReadyToShipSummary(product, copy.readyToShip.specLabels, locale, centerShape, { hideSize: selectRingSize });
+  const sampleRows = productSpecs.map(({ label, value }) => [label, value]);
+  const specGroups = [
+    { title: copy.readyToShip.settingSpecs, rows: setting },
+    { title: diamonds.length ? copy.readyToShip.diamondSpecs : t.stoneDetails, rows: diamonds.length ? diamonds : sampleRows }
+  ];
+  const gemStones = product.readyToShip && diamonds.length ? [] : product.gemReport?.stones || [];
   const gemColumns = GEM_REPORT_KEYS
     .filter((key) => gemStones.some((stone) => readGemReportCell(stone, key)))
     .map((key) => [key, t.gemColumns[key]]);
-  const productDescription = getMeaningfulText(product.description);
+  const productDescription = getMeaningfulText(product.readyToShipDescription || product.description);
   const imageSets = groupProductImagesByMetal(product.images, product.coverImageUrl);
   const metalOptions = imageSets.length > 1 ? imageSets.map(({ key, label }) => ({ key, label })) : [];
   const wishlistItem = {
@@ -203,7 +216,7 @@ export async function ProductPageView({ params, locale = "en" }) {
             <li><span aria-current="page">{productCode}</span></li>
           </ol>
         </nav>
-        <ProductMetalProvider initialKey={imageSets[0].key}>
+        <ProductMetalProvider initialKey={imageSets[0].key} product={product} selectRingSize={selectRingSize}>
           <div className="product-detail">
             <div className="product-gallery-column">
               <ProductGallery
@@ -217,8 +230,7 @@ export async function ProductPageView({ params, locale = "en" }) {
 
             <div className="product-summary">
               <p className="product-kicker" data-product-collection>{collectionLabel}</p>
-              <h1 data-product-title>{productCode}</h1>
-              <h2 data-product-name>{displayName}</h2>
+              <ProductHeading {...heading} />
               {/* Rows left blank store "-", which is not copy worth printing. */}
               {collectionLine && (
                 <p className="product-collection-line" data-product-collection-name>
@@ -232,6 +244,7 @@ export async function ProductPageView({ params, locale = "en" }) {
                   they sit above the fold on desktop, however long the spec block is. */}
               <p className="product-price" data-product-price>{formatPrice(product.basePrice, locale)}</p>
 
+              <ProductRingSizeSelector />
               <div className="product-actions">
                 <ProductContactLink
                   className="product-action is-primary is-contact"
@@ -240,7 +253,7 @@ export async function ProductPageView({ params, locale = "en" }) {
                 >
                   {quoteLabel}
                 </ProductContactLink>
-                <AddToBagButton product={product} collectionLabel={storedCollectionLabel} />
+                <ProductBagAction product={product} collectionLabel={storedCollectionLabel} />
                 <WishlistButton item={wishlistItem} variant="action" />
                 <div className="product-social" role="group" aria-label={t.chatWithMaris}>
                   <span className="product-social-label">{t.chatWithMaris}</span>
@@ -266,21 +279,15 @@ export async function ProductPageView({ params, locale = "en" }) {
 
               {/* Every piece is made to order, so the specs describe the sample
                   and say plainly that each one can be changed. */}
-              {(productSpecs.length > 0 || gemStones.length > 0) && (
+              {(specGroups.some(({ rows }) => rows.length > 0) || gemStones.length > 0) && (
                 <section className="product-spec-block" aria-labelledby="product-specs-heading">
-                  <p className="product-kicker" id="product-specs-heading">{t.sampleDetails}</p>
-                  {productSpecs.length > 0 && (
-                    <dl className="product-specs" data-product-specs>
-                      {productSpecs.map((spec) => (
-                        <div key={spec.key}>
-                          <dt>{spec.label}</dt>
-                          <dd>{spec.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
+                  <h3 className="product-kicker" id="product-specs-heading">
+                    {product.readyToShip ? copy.readyToShip.specifications : t.sampleDetails}
+                  </h3>
+                  <ProductSpecGroups groups={specGroups} />
                   {gemStones.length > 0 && (
-                    <div className="product-gem-report" data-product-gem-report>
+                    <details className="product-gem-report" data-product-gem-report>
+                      <summary>{t.stoneDetails}</summary>
                       <table className="product-gem-table">
                         <caption>{t.stoneDetails}</caption>
                         <thead>
@@ -323,11 +330,11 @@ export async function ProductPageView({ params, locale = "en" }) {
                           </tfoot>
                         )}
                       </table>
-                    </div>
+                    </details>
                   )}
-                  <p className="product-note product-spec-note" data-product-spec-note>
-                    {t.sampleNote}
-                  </p>
+                  {!product.readyToShip && (
+                    <p className="product-note product-spec-note" data-product-spec-note>{t.sampleNote}</p>
+                  )}
                 </section>
               )}
 
@@ -347,22 +354,6 @@ export async function ProductPageView({ params, locale = "en" }) {
                 </ul>
               )}
 
-              {/* Maris makes to order, so these are agreed per client rather than
-                  fixed on the page. Say where they are settled, promise nothing. */}
-              <section className="product-spec-block product-enquiry-specs" aria-labelledby="product-enquiry-heading" data-product-enquiry-specs>
-                <p className="product-kicker" id="product-enquiry-heading">{t.madeToSpec}</p>
-                <dl className="product-specs">
-                  {t.enquiry.map(([label, text]) => (
-                    <div key={label}>
-                      <dt>{label}</dt>
-                      <dd>{text}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="product-note product-spec-note">
-                  {t.madeToSpecNote}
-                </p>
-              </section>
             </div>
           </div>
           <div className="product-sticky-cta">
@@ -420,8 +411,8 @@ export async function ProductPageView({ params, locale = "en" }) {
                   {item.primaryImageUrl && (
                     <Image src={item.primaryImageUrl} alt={getPublicProductAltText(item, copy.bag.kinds)} width={1024} height={1024} sizes="(max-width: 900px) 50vw, 25vw" unoptimized={!isOptimizableImageSrc(item.primaryImageUrl)} />
                   )}
-                  <span>{formatPublicProductCode(item.sku)}</span>
-                  <small>{getPublicProductDisplayName(item, copy.bag.kinds)}</small>
+                  <span>{getProductHeading(item, locale, copy.bag.kinds, copy.catalogue.values).code}</span>
+                  <small>{getProductHeading(item, locale, copy.bag.kinds, copy.catalogue.values).name}</small>
                 </a>
               ))}
             </div>

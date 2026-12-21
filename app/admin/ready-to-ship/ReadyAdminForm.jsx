@@ -1,18 +1,56 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { READY_TO_SHIP_SPEC_FIELDS } from "../../lib/ready-to-ship-specs";
+import { calculateReadyToShipDiamondTotals, READY_TO_SHIP_SPEC_FIELDS } from "../../lib/ready-to-ship-specs";
 import styles from "./ready-admin.module.css";
 
 const centerStoneValues = { none: false, excluded: true, confirm: null };
 
+const diamondFields = [
+  "readyToShipCenterDiamondCarat",
+  "readyToShipSideDiamondDetails",
+  "readyToShipSideDiamondCount",
+  "readyToShipSideDiamondCarat"
+];
+
 export default function ReadyAdminForm({ productId, productName, detailsPath, initial, centerStoneOptions, labels }) {
+  const [specValues, setSpecValues] = useState(initial);
+  const totals = calculateReadyToShipDiamondTotals(specValues);
   const [interactive, setInteractive] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [sessionEnded, setSessionEnded] = useState(false);
 
   useEffect(() => setInteractive(true), []);
+
+  function changeSpec(event) {
+    const { name, value } = event.currentTarget;
+    setSpecValues((current) => ({ ...current, [name]: value }));
+  }
+
+  function renderSpec({ name, label, input, choices, unit }) {
+    const options = choices
+      ? choices.map((value) => [value, labels.specFields.metalColors[value]])
+      : [["true", labels.specFields.resizingYes], ["false", labels.specFields.resizingNo]];
+    return (
+      <label key={name}>
+        <span>
+          {labels.specFields[label]}
+          {unit === "caratUnit" ? ` (${labels.specFields.caratUnit})` : ""}
+        </span>
+        {input?.type === "number" ? (
+          <input {...input} name={name} value={specValues[name]} onChange={changeSpec} />
+        ) : input ? (
+          <input {...input} name={name} defaultValue={initial[name]} />
+        ) : (
+          <select name={name} defaultValue={initial[name]}>
+            <option value="">{labels.noSpec}</option>
+            {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+          </select>
+        )}
+      </label>
+    );
+  }
 
   async function save(event) {
     event.preventDefault();
@@ -21,8 +59,12 @@ export default function ReadyAdminForm({ productId, productName, detailsPath, in
     const form = new FormData(event.currentTarget);
     const changes = {};
     for (const [key, original] of Object.entries(initial)) {
-      const value = String(form.get(key) ?? "").trim();
-      if (value !== original.trim()) changes[key] = value;
+      const submitted = totals[key] ?? form.get(key);
+      if (submitted === null) continue;
+      const value = String(submitted).trim();
+      if (value === original.trim()) continue;
+      if (key === "stoneShape") changes.specs = { stoneShape: value };
+      else changes[key] = value;
     }
 
     if (!Object.keys(changes).length) {
@@ -77,7 +119,11 @@ export default function ReadyAdminForm({ productId, productName, detailsPath, in
         </div>
         <label>
           {labels.centerStone}
-          <select name="readyToShipExcludesCenterStone" defaultValue={initial.readyToShipExcludesCenterStone}>
+          <select
+            name="readyToShipExcludesCenterStone"
+            value={specValues.readyToShipExcludesCenterStone}
+            onChange={changeSpec}
+          >
             {centerStoneOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
@@ -100,32 +146,18 @@ export default function ReadyAdminForm({ productId, productName, detailsPath, in
         <p className={`${styles.hint} ${styles.fullWidth}`} id="ready-price-hint">{labels.priceHint}</p>
       </fieldset>
 
-      <fieldset className={`admin-form ${styles.form}`} disabled={!interactive || saving} aria-describedby="ready-specs-hint">
-        <legend>{labels.optionalSpecs}</legend>
-        <p className={`${styles.hint} ${styles.fullWidth}`} id="ready-specs-hint">{labels.optionalSpecsHint}</p>
-        {READY_TO_SHIP_SPEC_FIELDS.map(({ name, label, input, choices, unit }) => (
-          <label key={name}>
-            <span id={`${name}-label`}>
-              {labels.specFields[label]}
-              {unit === "caratUnit" ? ` (${labels.specFields.caratUnit})` : ""}
-            </span>
-            {input ? (
-              <input {...input} name={name} defaultValue={initial[name]} aria-labelledby={`${name}-label`} />
-            ) : (
-              <select name={name} defaultValue={initial[name]} aria-labelledby={`${name}-label`}>
-                <option value="">{labels.noSpec}</option>
-                {choices ? choices.map((value) => (
-                  <option key={value} value={value}>{labels.specFields.metalColors[value]}</option>
-                )) : (
-                  <>
-                    <option value="true">{labels.specFields.resizingYes}</option>
-                    <option value="false">{labels.specFields.resizingNo}</option>
-                  </>
-                )}
-              </select>
-            )}
-          </label>
-        ))}
+      <fieldset className={`admin-form ${styles.form}`} disabled={!interactive || saving}>
+        <legend>{labels.settingSpecs}</legend>
+        {READY_TO_SHIP_SPEC_FIELDS.filter(({ group }) => !group).map(renderSpec)}
+      </fieldset>
+
+      <fieldset className={`admin-form ${styles.form}`} disabled={!interactive || saving}>
+        <legend>{labels.diamondSpecs}</legend>
+        <label>
+          {labels.specFields.centerShape}
+          <input name="stoneShape" defaultValue={initial.stoneShape} />
+        </label>
+        {diamondFields.map((name) => renderSpec(READY_TO_SHIP_SPEC_FIELDS.find((field) => field.name === name)))}
         <label className={styles.fullWidth}>
           {labels.description}
           <textarea name="readyToShipDescription" defaultValue={initial.readyToShipDescription} />

@@ -218,7 +218,13 @@ export default function RequestQuoteClient({ fixedItem, fixedSpecs } = {}) {
                   </label>
                   <label>
                     <span>{q.ringSize}</span>
-                    <input type="text" name="ring_size" placeholder={q.ringSizePlaceholder} />
+                    <input
+                      type="text"
+                      name="ring_size"
+                      defaultValue={fixedItem?.requestedRingSize ? `US ${fixedItem.requestedRingSize}` : ""}
+                      readOnly={Boolean(fixedItem?.requestedRingSize)}
+                      placeholder={q.ringSizePlaceholder}
+                    />
                   </label>
                   <label>
                     <span>{q.timing}</span>
