@@ -1,3 +1,31 @@
+.productHeading {
+  display: grid;
+  gap: 5px;
+  font-size: clamp(34px, 4vw, 46px);
+}
+
+.productHeading > .productCode {
+  margin: 0;
+  color: var(--maris-ink);
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: 0.04em;
+}
+
+.productHeading > .productName {
+  margin: 0;
+  color: var(--maris-muted);
+  font-size: 0.5em;
+  line-height: 1.35;
+}
+
+@media (max-width: 480px) {
+  .productHeading > .productCode {
+    font-size: 1em !important;
+  }
+}
+
 .specifications {
   display: grid;
   gap: 12px;

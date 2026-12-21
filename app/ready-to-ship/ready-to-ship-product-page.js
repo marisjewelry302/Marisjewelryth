@@ -33,6 +33,12 @@ import styles from "./ready-product-specs.module.css";
 
 const getProduct = cache((slug) => readReadyToShipProductBySlug(slug));
 
+const marquiseRingHeading = {
+  sku: "SR 0098 ER",
+  code: "SR 0098",
+  name: "Marquise Hidden Halo Engagement Ring"
+};
+
 export async function buildReadyToShipProductMetadata(params, locale) {
   const copy = uiText[locale];
   const product = await getProduct((await params).slug);
@@ -58,7 +64,8 @@ export default async function ReadyToShipProductView({ params, locale }) {
 
   const category = getReadyToShipProductCategory(product);
   const code = formatPublicProductCode(product.sku);
-  const name = getPublicProductDisplayName(product, copy.bag.kinds);
+  const heading = code === marquiseRingHeading.sku ? marquiseRingHeading : null;
+  const name = heading?.name ?? getPublicProductDisplayName(product, copy.bag.kinds);
   const price = getReadyToShipPrice(product, locale);
   const priceLabel = formatReadyToShipPrice(price, locale);
   const specGroups = [
@@ -106,8 +113,17 @@ export default async function ReadyToShipProductView({ params, locale }) {
           </div>
           <div className="product-summary">
             <p className="product-kicker">{copy.readyToShip.title}</p>
-            <h1 data-product-title>{code}</h1>
-            <h2 data-product-name>{name}</h2>
+            {heading ? (
+              <div className={styles.productHeading}>
+                <h1 className={styles.productCode} data-product-title>{heading.code}</h1>
+                <p className={styles.productName} data-product-name lang="en">{name}</p>
+              </div>
+            ) : (
+              <>
+                <h1 data-product-title>{code}</h1>
+                <h2 data-product-name>{name}</h2>
+              </>
+            )}
             <p className="product-price" data-product-price>
               {price != null && product.readyToShipExcludesCenterStone
                 ? fill(copy.readyToShip.startingPriceWithoutCenterDiamond, { price: priceLabel })
