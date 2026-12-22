@@ -4333,8 +4333,19 @@
         return `
           <tr>
             <td><strong>${escapeHtml(order.orderNumber || order.id)}</strong></td>
-            <td>${escapeHtml(order.customerName || t("orders.guest"))}</td>
-            <td>${escapeHtml(product ? getProductSku(product) : (order.productCode || order.productId))}</td>
+            <td>
+              ${escapeHtml(order.customerName || t("orders.guest"))}
+              ${order.shippingAddress ? `<details>
+                <summary>${escapeHtml(t("orders.shippingDetails"))}</summary>
+                <div>${escapeHtml(order.customerPhone)}</div>
+                <div>${escapeHtml(order.customerEmail)}</div>
+                <div>${escapeHtml(order.shippingAddress)}</div>
+              </details>` : ""}
+            </td>
+            <td>
+              ${escapeHtml(product ? getProductSku(product) : (order.productCode || order.productId))}
+              ${order.requestedRingSize ? `<br>US ${escapeHtml(order.requestedRingSize)}` : ""}
+            </td>
             <td>${order.qty}</td>
             <td>${renderStatusBadge(formatStatusLabel(ORDER_STATUS_LABELS, orderStatus), orderStatus)}</td>
             <td>${renderStatusBadge(formatStatusLabel(PAYMENT_STATUS_LABELS, order.paymentStatus || order.payment_status || "unpaid"), order.paymentStatus || order.payment_status || "unpaid")}</td>
