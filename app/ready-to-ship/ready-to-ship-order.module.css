@@ -1,0 +1,88 @@
+.layout {
+  width: min(68rem, 100%);
+  margin-inline: auto;
+}
+
+.layout h1, .formHeading, .confirmation h2 {
+  color: var(--maris-teal);
+}
+
+.layout h1 {
+  margin: 0.6rem 0 1.25rem;
+}
+
+.back, .confirmation a {
+  color: var(--maris-teal);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.summary {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--maris-teal) 20%, transparent);
+  border-radius: 8px;
+}
+
+.summary img {
+  width: clamp(4rem, 22vw, 7rem);
+  height: auto;
+  object-fit: contain;
+}
+
+.summary p {
+  margin: 0.25rem 0;
+}
+
+.code {
+  font-weight: 700;
+}
+
+.formHeading {
+  margin: 0 0 1rem;
+}
+
+.layout :global(.custom-order-field--wide), .submit {
+  grid-column: 1 / -1;
+}
+
+.layout textarea {
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--maris-teal) 20%, transparent);
+  border-radius: 6px;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  color: inherit;
+  background: var(--maris-white);
+  resize: vertical;
+}
+
+.submit p {
+  margin: 0 0 0.75rem;
+}
+
+.submit button {
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}

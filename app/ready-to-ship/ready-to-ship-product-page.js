@@ -20,6 +20,7 @@ import {
   READY_TO_SHIP_PATH
 } from "../lib/ready-to-ship-catalogue";
 import {
+  canOrderReadyToShip,
   formatReadyToShipPrice,
   getReadyToShipCenterStoneNote,
   getReadyToShipPrice,
@@ -85,7 +86,9 @@ export default async function ReadyToShipProductView({ params, locale }) {
     ? product.images
     : [{ imageUrl: product.primaryImageUrl, altText: "" }];
   const imageSets = groupProductImagesByMetal(images, product.coverImageUrl);
-  const quotePath = `/contact-order/${encodeURIComponent(product.sku)}?source=ready-to-ship`;
+  const canOrder = canOrderReadyToShip(product, locale);
+  const actionPath = canOrder ? `${path}/order` : `/contact-order/${encodeURIComponent(product.sku)}?source=ready-to-ship`;
+  const actionLabel = canOrder ? (locale === "th" ? "สั่งซื้อสินค้า" : "Place an order") : copy.readyToShip.requestQuote;
 
   return (
     <>
@@ -130,10 +133,10 @@ export default async function ReadyToShipProductView({ params, locale }) {
             <ReadyToShipActions
               product={product}
               collectionLabel={uiText.en.readyToShip.title}
-              quotePath={localizePath(quotePath, locale)}
+              actionPath={localizePath(actionPath, locale)}
               selectRingSize={selectRingSize}
               sizeLabel={copy.readyToShip.selectRingSize}
-              quoteLabel={copy.readyToShip.requestQuote}
+              actionLabel={actionLabel}
             />
             <p className="product-note">{copy.readyToShip.note}</p>
           </div>

@@ -43,6 +43,7 @@ function normalizeOrder(row) {
   }
 
   const productItem = Array.isArray(row.order_items) ? row.order_items[0] : null;
+  const shipping = row.channel === "ready-to-ship" ? row.metadata?.shipping : null;
 
   return {
     id: row.id,
@@ -57,9 +58,11 @@ function normalizeOrder(row) {
     currency: row.currency || "THB",
     placedAt: row.placed_at || null,
     notes: row.notes || "",
-    customerName: row.customers?.full_name || "Guest",
-    customerEmail: row.customers?.email || "",
-    customerPhone: row.customers?.phone || "",
+    customerName: shipping?.name || row.customers?.full_name || "Guest",
+    customerEmail: shipping?.email || row.customers?.email || "",
+    customerPhone: shipping?.phone || row.customers?.phone || "",
+    shippingAddress: shipping ? [shipping.address, shipping.city, shipping.region, shipping.postalCode, shipping.country].filter(Boolean).join(", ") : "",
+    requestedRingSize: shipping ? row.metadata?.requestedRingSize ?? null : null,
     productId: productItem?.product_id || null,
     productCode: productItem?.product_code || "",
     qty: Number(productItem?.quantity) || 0,

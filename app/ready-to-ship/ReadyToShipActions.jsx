@@ -6,7 +6,7 @@ import RingSizeSelect from "../components/RingSizeSelect";
 import AddToBagButton from "../product/[slug]/AddToBagButton";
 import styles from "./ready-product-specs.module.css";
 
-export default function ReadyToShipActions({ product, collectionLabel, quotePath, selectRingSize, sizeLabel, quoteLabel }) {
+export default function ReadyToShipActions({ product, collectionLabel, actionPath, selectRingSize, sizeLabel, actionLabel }) {
   const [size, setSize] = useState("");
   const productId = getBagIdForProduct(product);
 
@@ -16,7 +16,8 @@ export default function ReadyToShipActions({ product, collectionLabel, quotePath
     }
   }, [productId, selectRingSize]);
 
-  const quoteHref = selectRingSize && size ? `${quotePath}&size=${encodeURIComponent(size)}` : quotePath;
+  const separator = actionPath.includes("?") ? "&" : "?";
+  const actionHref = selectRingSize && size ? `${actionPath}${separator}size=${encodeURIComponent(size)}` : actionPath;
 
   return (
     <div className={styles.purchase}>
@@ -24,7 +25,7 @@ export default function ReadyToShipActions({ product, collectionLabel, quotePath
         <RingSizeSelect size={size} setSize={setSize} label={sizeLabel} />
       )}
       <div className="product-actions">
-        <a className="product-action is-primary is-contact" href={quoteHref}>{quoteLabel}</a>
+        <a className="product-action is-primary is-contact" href={actionHref}>{actionLabel}</a>
         <AddToBagButton
           product={product}
           collectionLabel={collectionLabel}

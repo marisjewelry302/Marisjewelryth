@@ -96,3 +96,4 @@ export {
   updateAdminWholesaleAccount,
   updateAdminWholesaleOrder
 } from "./maris-database/wholesale.js";
+export { createReadyToShipOrder } from "./maris-database/ready-to-ship-orders.js";
