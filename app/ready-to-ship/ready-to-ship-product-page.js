@@ -26,7 +26,8 @@ import {
   getReadyToShipPrice,
   getReadyToShipStartingPriceNote
 } from "../lib/ready-to-ship-pricing";
-import { buildBreadcrumbJsonLd, buildPageMetadata } from "../lib/seo";
+import { BRAND_CONTACT, buildBreadcrumbJsonLd, buildPageMetadata } from "../lib/seo";
+import { getSocialLink } from "../lib/social-links";
 import { getReadyToShipSummary } from "../lib/ready-to-ship-specs";
 import { uiText } from "../lib/ui-text";
 import ProductHeading from "../components/ProductHeading";
@@ -37,6 +38,10 @@ import ReadyToShipViewTracker from "./ReadyToShipViewTracker";
 import styles from "./ready-product-specs.module.css";
 
 const getProduct = cache((slug) => readReadyToShipProductBySlug(slug));
+const chatLinks = [
+  { label: "WhatsApp", href: "https://wa.me/" + BRAND_CONTACT.phone.replace(/\D/g, "") },
+  getSocialLink("line")
+];
 
 export async function buildReadyToShipProductMetadata(params, locale) {
   const copy = uiText[locale];
@@ -138,6 +143,13 @@ export default async function ReadyToShipProductView({ params, locale }) {
               sizeLabel={copy.readyToShip.selectRingSize}
               actionLabel={actionLabel}
             />
+            <div className={styles.chatActions} role="group" aria-label={copy.product.chatWithMaris}>
+              {chatLinks.map(({ label, href }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer">
+                  {label}
+                </a>
+              ))}
+            </div>
             <p className="product-note">{copy.readyToShip.note}</p>
           </div>
         </div>
