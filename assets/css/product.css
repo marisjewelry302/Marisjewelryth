@@ -475,6 +475,12 @@
   box-shadow: none;
 }
 
+@media (min-width: 1024px) {
+  .product-summary {
+    padding-block-start: 0;
+  }
+}
+
 .product-kicker {
   font-size: 12px;
   letter-spacing: 0.2em;
