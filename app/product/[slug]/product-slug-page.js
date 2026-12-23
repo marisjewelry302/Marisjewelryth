@@ -81,7 +81,7 @@ function readRequestedSlug(slug) {
 function formatPrice(basePrice, locale = "en") {
   const isThai = locale === THAI_LOCALE;
 
-  if (basePrice === null || basePrice === undefined) {
+  if (basePrice === null || basePrice === undefined || Number(basePrice) === 0) {
     return isThai ? "สอบถามราคา" : "Price on request";
   }
 
@@ -181,6 +181,21 @@ export async function ProductPageView({ params, locale = "en" }) {
     .filter((key) => gemStones.some((stone) => readGemReportCell(stone, key)))
     .map((key) => [key, t.gemColumns[key]]);
   const productDescription = getMeaningfulText(product.readyToShipDescription || product.description);
+  // Older catalogue entries record the sample alloy and diamond figures in the description.
+  const sampleGold = productDescription.match(/(?:^|,\s*)(\d{1,2}K)(?=\s*(?:,|$))/i)?.[1];
+  const legacyDiamonds = productDescription.match(/(?:^|,\s*)(\d+)\s+diamonds?\s*\/\s*(\d+(?:\.\d+)?)\s*ct\b/i);
+  const reportCarat = gemStones.every((stone) => stone.caratTotal != null)
+    ? formatGemCarat(product.gemReport?.totalCarat)
+    : "";
+  const caratWeight = productSpecs.find((spec) => spec.key === "caratWeight")?.value;
+  const stoneSummary = reportCarat
+    ? fill(t.summaryStones, { count: product.gemReport.totalQuantity, carat: reportCarat })
+    : legacyDiamonds
+      ? fill(t.summaryDiamonds, { count: legacyDiamonds[1], carat: legacyDiamonds[2] })
+      : caratWeight;
+  const shortSpecs = [sampleGold && fill(t.summaryGold, { purity: sampleGold.toUpperCase() }), stoneSummary]
+    .filter(Boolean)
+    .join(" · ");
   const imageSets = groupProductImagesByMetal(product.images, product.coverImageUrl);
   const metalOptions = imageSets.length > 1 ? imageSets.map(({ key, label }) => ({ key, label })) : [];
   const wishlistItem = {
@@ -230,7 +245,10 @@ export async function ProductPageView({ params, locale = "en" }) {
 
             <div className="product-summary">
               <p className="product-kicker" data-product-collection>{collectionLabel}</p>
-              <ProductHeading {...heading} />
+              <div className="product-name-group">
+                <ProductHeading {...heading} />
+                {shortSpecs && <p className="product-short-specs">{shortSpecs}</p>}
+              </div>
               {/* Rows left blank store "-", which is not copy worth printing. */}
               {collectionLine && (
                 <p className="product-collection-line" data-product-collection-name>
@@ -242,7 +260,9 @@ export async function ProductPageView({ params, locale = "en" }) {
 
               {/* Price and the order buttons come straight after the metal choice so
                   they sit above the fold on desktop, however long the spec block is. */}
-              <p className="product-price" data-product-price>{formatPrice(product.basePrice, locale)}</p>
+              {(product.basePrice === null || Number(product.basePrice) !== 0) && (
+                <p className="product-price" data-product-price>{formatPrice(product.basePrice, locale)}</p>
+              )}
 
               <ProductRingSizeSelector />
               <div className="product-actions">
@@ -255,31 +275,11 @@ export async function ProductPageView({ params, locale = "en" }) {
                 </ProductContactLink>
                 <ProductBagAction product={product} collectionLabel={storedCollectionLabel} />
                 <WishlistButton item={wishlistItem} variant="action" />
-                <div className="product-social" role="group" aria-label={t.chatWithMaris}>
-                  <span className="product-social-label">{t.chatWithMaris}</span>
-                  <div className="product-social-links">
-                    {PRODUCT_SOCIAL_LINKS.map((item) => (
-                      <a
-                        key={item.key}
-                        className={`product-social-link is-${item.key}`}
-                        href={item.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={item.label}
-                        title={item.label}
-                      >
-                        <SocialIcon label={item.label} />
-                      </a>
-                    ))}
-                  </div>
-                </div>
               </div>
-
-              <p className="product-note">{t.availabilityNote}</p>
 
               {/* Every piece is made to order, so the specs describe the sample
                   and say plainly that each one can be changed. */}
-              {(specGroups.some(({ rows }) => rows.length > 0) || gemStones.length > 0) && (
+              {(specGroups.some(({ rows }) => rows.length > 0) || gemStones.length > 0 || productDescription || product.variants.length > 0) && (
                 <section className="product-spec-block" aria-labelledby="product-specs-heading">
                   <h3 className="product-kicker" id="product-specs-heading">
                     {product.readyToShip ? copy.readyToShip.specifications : t.sampleDetails}
@@ -332,28 +332,46 @@ export async function ProductPageView({ params, locale = "en" }) {
                       </table>
                     </details>
                   )}
+                  {productDescription && (
+                    <p className="product-description" data-product-description>
+                      {productDescription}
+                    </p>
+                  )}
+
+                  {product.variants.length > 0 && (
+                    <ul className="product-details-list" data-product-details>
+                      {product.variants.map((variant) => (
+                        <li key={variant.id}>
+                          {getPublicVariantDisplayName(variant)}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {!product.readyToShip && (
                     <p className="product-note product-spec-note" data-product-spec-note>{t.sampleNote}</p>
                   )}
                 </section>
               )}
 
-              {productDescription && (
-                <p className="product-description" data-product-description>
-                  {productDescription}
-                </p>
-              )}
-
-              {product.variants.length > 0 && (
-                <ul className="product-details-list" data-product-details>
-                  {product.variants.map((variant) => (
-                    <li key={variant.id}>
-                      {getPublicVariantDisplayName(variant)}
-                    </li>
+              <div className="product-social" role="group" aria-label={t.chatWithMaris}>
+                <span className="product-social-label">{t.chatWithMaris}</span>
+                <div className="product-social-links">
+                  {PRODUCT_SOCIAL_LINKS.map((item) => (
+                    <a
+                      key={item.key}
+                      className={`product-social-link is-${item.key}`}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={item.label}
+                      title={item.label}
+                    >
+                      <SocialIcon label={item.label} />
+                    </a>
                   ))}
-                </ul>
-              )}
-
+                </div>
+              </div>
+              <p className="product-note">{t.availabilityNote}</p>
             </div>
           </div>
           <div className="product-sticky-cta">

@@ -24,8 +24,8 @@ export default function ReadyToShipActions({ product, collectionLabel, actionPat
       {selectRingSize && (
         <RingSizeSelect size={size} setSize={setSize} label={sizeLabel} />
       )}
-      <div className="product-actions">
-        <a className="product-action is-primary is-contact" href={actionHref}>{actionLabel}</a>
+      <div className={styles.orderActions}>
+        <a className={`product-action is-primary ${styles.orderButton}`} href={actionHref}>{actionLabel}</a>
         <AddToBagButton
           product={product}
           collectionLabel={collectionLabel}

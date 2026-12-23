@@ -497,7 +497,13 @@
   line-height: 1.25;
 }
 
+.product-name-group {
+  display: grid;
+  gap: 6px;
+}
+
 .product-collection-line,
+.product-short-specs,
 .product-description {
   font-size: 15px;
   line-height: 1.8;
@@ -777,7 +783,6 @@
 }
 
 .product-social {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1095,9 +1100,10 @@
 }
 
 .product-ring-size select {
-  width: min(100%, 15rem);
+  width: auto;
+  max-width: 100%;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 1px solid var(--maris-teal);
   background: var(--maris-paper);
   color: var(--maris-ink);
