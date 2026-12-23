@@ -469,7 +469,7 @@
   align-self: start;
   display: grid;
   gap: 20px;
-  padding: clamp(16px, 2.5vw, 28px);
+  padding: 0 clamp(16px, 2.5vw, 28px) clamp(16px, 2.5vw, 28px);
   background: transparent;
   border: 0;
   box-shadow: none;
