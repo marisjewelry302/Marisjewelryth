@@ -258,24 +258,11 @@ export async function ProductPageView({ params, locale = "en" }) {
 
               <ProductMetalSelector metals={metalOptions} />
 
-              {/* Price and the order buttons come straight after the metal choice so
-                  they sit above the fold on desktop, however long the spec block is. */}
               {(product.basePrice === null || Number(product.basePrice) !== 0) && (
                 <p className="product-price" data-product-price>{formatPrice(product.basePrice, locale)}</p>
               )}
 
               <ProductRingSizeSelector />
-              <div className="product-actions">
-                <ProductContactLink
-                  className="product-action is-primary is-contact"
-                  productCode={product.sku}
-                  hasMetalChoice={metalOptions.length > 1}
-                >
-                  {quoteLabel}
-                </ProductContactLink>
-                <ProductBagAction product={product} collectionLabel={storedCollectionLabel} />
-                <WishlistButton item={wishlistItem} variant="action" />
-              </div>
 
               {/* Every piece is made to order, so the specs describe the sample
                   and say plainly that each one can be changed. */}
@@ -352,6 +339,18 @@ export async function ProductPageView({ params, locale = "en" }) {
                   )}
                 </section>
               )}
+
+              <div className="product-actions">
+                <ProductContactLink
+                  className="product-action is-primary is-contact"
+                  productCode={product.sku}
+                  hasMetalChoice={metalOptions.length > 1}
+                >
+                  {quoteLabel}
+                </ProductContactLink>
+                <ProductBagAction product={product} collectionLabel={storedCollectionLabel} />
+                <WishlistButton item={wishlistItem} variant="action" />
+              </div>
 
               <div className="product-social" role="group" aria-label={t.chatWithMaris}>
                 <span className="product-social-label">{t.chatWithMaris}</span>
