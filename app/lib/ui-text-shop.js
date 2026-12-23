@@ -136,7 +136,10 @@ export const shopEn = {
       { title: "Size Guide", text: "Tell us your ring size, or your finger size if you are unsure, when you enquire. We confirm it in your quotation before anything is made." }
     ],
     metaDescription: "Explore {title} from {collection}. Enquire with Maris Jewelry for current availability, sizing, and custom guidance.",
-    sampleDetails: "Sample Piece Details",
+    sampleDetails: "Product Details",
+    summaryGold: "{purity} gold",
+    summaryDiamonds: "{count} diamonds, {carat} ct total",
+    summaryStones: "{count} stones, {carat} ct total",
     stoneDetails: "Stone details",
     total: "Total",
     sampleNote: "These details describe the sample shown. Contact Maris to discuss your preferred carat weight, stone, metal, and size.",
@@ -667,7 +670,10 @@ export const shopTh = {
       { title: "คู่มือเลือกไซส์", text: "แจ้งไซส์แหวนของคุณ หรือขนาดนิ้วหากไม่แน่ใจ เมื่อสอบถาม เราจะยืนยันในใบเสนอราคาก่อนเริ่มผลิตสิ่งใด" }
     ],
     metaDescription: "เลือกชม {title} จาก {collection} สอบถาม Maris Jewelry เพื่อทราบความพร้อมล่าสุด ไซส์ และคำแนะนำงานสั่งทำ",
-    sampleDetails: "รายละเอียดชิ้นงานตัวอย่าง",
+    sampleDetails: "รายละเอียดสินค้า",
+    summaryGold: "ทอง {purity}",
+    summaryDiamonds: "เพชรประดับ {count} เม็ด รวม {carat} กะรัต",
+    summaryStones: "อัญมณี {count} เม็ด รวม {carat} กะรัต",
     stoneDetails: "รายละเอียดพลอย",
     total: "รวม",
     sampleNote: "รายละเอียดเหล่านี้อธิบายชิ้นงานตัวอย่างที่แสดงอยู่ น้ำหนักกะรัต พลอย โลหะ และไซส์ ปรับให้เหมาะกับคุณได้ทั้งหมด — ติดต่อ Maris เพื่อปรับสเปก",
