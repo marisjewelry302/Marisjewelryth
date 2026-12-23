@@ -258,7 +258,7 @@ export async function ProductPageView({ params, locale = "en" }) {
 
               <ProductMetalSelector metals={metalOptions} />
 
-              {(product.basePrice === null || Number(product.basePrice) !== 0) && (
+              {(Number.isFinite(product.basePrice) && product.basePrice > 0) && (
                 <p className="product-price" data-product-price>{formatPrice(product.basePrice, locale)}</p>
               )}
 
